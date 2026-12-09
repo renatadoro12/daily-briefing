@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Briefing — Renata Doro IA &amp; Tech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0F172A; color: #F8FAFC; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; min-height: 100vh; }
+
+  #neural-bg { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+
+  .hero, .ticker-bar, .thread-section, .pagination, .topics-nav, .search-bar,
+  .section, .newsletter-section, .search-empty, .footer, .fab-group { position: relative; z-index: 1; }
+
+  /* HERO */
+  .hero { padding: 32px 24px 24px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .hero-title { font-size: 24px; font-weight: 800; color: #F8FAFC; letter-spacing: -0.5px; line-height: 1.2; font-family: 'Space Grotesk', sans-serif; }
+  .hero-title span { background: linear-gradient(135deg, #00C4B4, #7C3AED); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .hero-brand { font-size: 13px; color: #94A3B8; margin-top: 6px; font-weight: 500; }
+  .hero-date { font-size: 10px; color: #475569; margin-top: 5px; letter-spacing: 3px; text-transform: uppercase; }
+
+  /* TICKER */
+  .ticker-bar { display: flex; justify-content: center; flex-wrap: wrap; background: #0B1120; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .ticker-item { display: flex; align-items: center; gap: 8px; padding: 10px 20px; border-right: 1px solid rgba(255,255,255,0.05); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .ticker-item:last-child { border-right: none; }
+  .ticker-label { color: #475569; text-transform: uppercase; letter-spacing: 1px; font-size: 10px; }
+  .ticker-value { color: #F8FAFC; }
+  .ticker-value.up { color: #84CC16; }
+  .ticker-value.down { color: #EF4444; }
+  .ticker-fng { font-weight: 700; }
+  .ticker-loading { color: #334155; }
+
+  /* THREAD */
+  .thread-section { padding: 20px 24px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .thread-inner { max-width: 760px; margin: 0 auto; background: rgba(0,196,180,0.06); border: 1px solid rgba(0,196,180,0.2); border-left: 3px solid #00C4B4; border-radius: 0 8px 8px 0; padding: 16px 20px; }
+  .thread-label { font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #00C4B4; margin-bottom: 8px; }
+  .thread-text { font-size: 14px; color: #94A3B8; line-height: 1.75; }
+
+  /* PAGINATION */
+  .pagination { display: flex; justify-content: center; align-items: center; gap: 12px; padding: 12px 24px; border-bottom: 1px solid rgba(255,255,255,0.05); background: #0F172A; flex-wrap: wrap; }
+  .page-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 8px; font-size: 11px; font-weight: 600; letter-spacing: 1px; text-decoration: none; border: 1px solid rgba(255,255,255,0.08); color: #94A3B8; transition: .2s; text-transform: uppercase; }
+  .page-btn:hover { border-color: #00C4B4; color: #00C4B4; }
+  .page-btn.disabled { opacity: 0.2; pointer-events: none; }
+  .date-select { background: #1E2937; border: 1px solid rgba(255,255,255,0.08); color: #94A3B8; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 600; padding: 6px 10px; border-radius: 8px; cursor: pointer; outline: none; transition: .2s; }
+  .date-select:hover, .date-select:focus { border-color: #00C4B4; color: #F8FAFC; }
+
+  /* TOPICS NAV */
+  .topics-nav { display: flex; gap: 8px; justify-content: center; padding: 12px 24px; flex-wrap: wrap; border-bottom: 1px solid rgba(255,255,255,0.05); background: #0F172A; position: sticky; top: 0; z-index: 100; }
+  .topic-pill { padding: 5px 14px; border-radius: 100px; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; border: 1px solid; text-decoration: none; transition: all 0.15s; cursor: pointer; background: none; }
+  .topic-pill:hover { opacity: 0.8; transform: translateY(-1px); }
+  .topic-pill.active { opacity: 1; transform: translateY(-1px); box-shadow: 0 0 12px rgba(0,0,0,0.3); }
+
+  /* SEARCH */
+  .search-bar { display: none; padding: 10px 24px; background: #0F172A; border-bottom: 1px solid rgba(255,255,255,0.05); position: sticky; top: 49px; z-index: 99; }
+  .search-bar.open { display: block; }
+  .search-input { width: 100%; max-width: 600px; display: block; margin: 0 auto; background: #1E2937; border: 1px solid rgba(0,196,180,0.2); color: #F8FAFC; padding: 9px 16px; border-radius: 8px; font-size: 13px; font-family: 'Inter', sans-serif; outline: none; transition: .2s; }
+  .search-input:focus { border-color: #00C4B4; }
+  .search-input::placeholder { color: #475569; }
+
+  /* SECTIONS */
+  .section { border-bottom: 1px solid rgba(255,255,255,0.04); padding: 40px 24px; max-width: 760px; margin: 0 auto; }
+  .section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .section-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .section-title { font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; }
+
+  /* NEWS ITEMS */
+  .news-item { padding: 18px 0 18px 14px; border-bottom: 1px solid rgba(255,255,255,0.04); border-left: 3px solid #00C4B4; transition: background 0.15s; }
+  .news-item:last-child { border-bottom: none; }
+  .news-item.hidden { display: none; }
+  .news-item:hover { background: rgba(255,255,255,0.01); border-radius: 0 4px 4px 0; }
+  .news-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .news-date { font-size: 10px; color: #475569; font-weight: 600; background: #1E2937; padding: 2px 7px; border-radius: 4px; }
+  .news-time { font-size: 10px; color: #475569; font-weight: 700; background: #1E2937; padding: 2px 7px; border-radius: 4px; }
+  .news-source { font-size: 10px; color: #475569; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 600; }
+  .news-title { font-size: 15px; font-weight: 700; color: #CBD5E1; line-height: 1.45; margin-bottom: 10px; font-family: 'Space Grotesk', sans-serif; }
+  .news-summary { font-size: 13px; color: #94A3B8; line-height: 1.75; margin-bottom: 12px; }
+  .news-link { margin-bottom: 10px; }
+  .news-link a { font-size: 12px; color: #475569; text-decoration: none; }
+  .news-link a:hover { color: #00C4B4; }
+
+  /* SHARE BUTTONS */
+  .share-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .share-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 600; letter-spacing: 0.5px; text-decoration: none; padding: 4px 10px; border-radius: 6px; border: 1px solid; transition: .15s; font-family: 'Inter', sans-serif; }
+  .share-wa { color: #25D366; border-color: rgba(37,211,102,0.25); background: rgba(37,211,102,0.06); }
+  .share-wa:hover { background: rgba(37,211,102,0.12); }
+  .share-x { color: #94A3B8; border-color: rgba(255,255,255,0.1); background: rgba(255,255,255,0.04); }
+  .share-x:hover { border-color: rgba(255,255,255,0.2); color: #F8FAFC; }
+
+  /* NEWSLETTER MODAL */
+  .nl-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 300; align-items: flex-end; justify-content: flex-end; padding: 90px 24px; }
+  .nl-overlay.open { display: flex; }
+  .nl-modal-box { background: #1E2937; border: 1px solid rgba(0,196,180,0.2); border-radius: 12px; padding: 20px; width: 280px; box-shadow: 0 0 40px rgba(0,196,180,0.1); }
+  .nl-modal-close { float: right; background: none; border: none; color: #475569; font-size: 14px; cursor: pointer; padding: 0; line-height: 1; }
+  .nl-modal-close:hover { color: #94A3B8; }
+  .nl-title { font-size: 14px; font-weight: 700; color: #F8FAFC; font-family: 'Space Grotesk', sans-serif; margin-bottom: 4px; }
+  .nl-sub { font-size: 11px; color: #94A3B8; margin-bottom: 14px; }
+  .nl-form { display: flex; flex-direction: column; gap: 8px; }
+  .nl-input { background: #0F172A; border: 1px solid rgba(255,255,255,0.1); color: #F8FAFC; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-family: 'Inter', sans-serif; outline: none; transition: .2s; }
+  .nl-input:focus { border-color: #00C4B4; }
+  .nl-input::placeholder { color: #475569; }
+  .nl-btn { background: linear-gradient(135deg, #00C4B4, #7C3AED); color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif; transition: opacity .15s; }
+  .nl-btn:hover { opacity: 0.9; }
+
+  /* SEARCH EMPTY */
+  .search-empty { display: none; text-align: center; padding: 60px 24px; color: #475569; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; }
+
+  /* FOOTER */
+  .footer { text-align: center; padding: 32px 24px; color: #334155; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; border-top: 1px solid rgba(255,255,255,0.04); }
+  .footer a { color: #475569; text-decoration: none; }
+  .footer a:hover { color: #00C4B4; }
+
+  /* FAB */
+  .fab-group { position: fixed; bottom: 28px; right: 24px; display: flex; flex-direction: column; gap: 10px; z-index: 200; }
+  .fab { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.08); background: #1E2937; color: #94A3B8; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: .2s; }
+  .fab:hover { border-color: #00C4B4; color: #00C4B4; }
+  .fab.active { border-color: #00C4B4; color: #00C4B4; background: rgba(0,196,180,0.1); }
+
+  /* MOBILE */
+  @media (max-width: 600px) {
+    .hero-title { font-size: 20px; }
+    .ticker-bar { display: grid; grid-template-columns: 1fr 1fr; }
+    .ticker-item { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.05); padding: 8px 12px; }
+    .section { padding: 28px 16px; }
+    .news-item { padding-left: 12px; }
+    .news-title { font-size: 14px; }
+    .news-summary { font-size: 12px; }
+    .topics-nav { overflow-x: auto; flex-wrap: nowrap; justify-content: flex-start; padding: 10px 16px; }
+    .nl-input { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<canvas id="neural-bg"></canvas>
+
+<div class="hero">
+  <div class="hero-title">Daily Briefing</div>
+  <div class="hero-brand">Renata Doro IA &amp; Cripto</div>
+  <div class="hero-date">9 DE DEZEMBRO DE 2026</div>
+</div>
+
+<div class="ticker-bar">
+  <div class="ticker-item">
+    <span class="ticker-label">BTC/USD</span>
+    <span class="ticker-value ticker-loading" id="btc-usd">—</span>
+  </div>
+  <div class="ticker-item">
+    <span class="ticker-label">BTC/BRL</span>
+    <span class="ticker-value ticker-loading" id="btc-brl">—</span>
+  </div>
+  <div class="ticker-item">
+    <span class="ticker-label">ETH/USD</span>
+    <span class="ticker-value ticker-loading" id="eth-usd">—</span>
+  </div>
+  <div class="ticker-item">
+    <span class="ticker-label">Fear &amp; Greed</span>
+    <span class="ticker-value ticker-fng ticker-loading" id="fng">—</span>
+  </div>
+</div>
+
+
+<div class="thread-section" id="thread-section" style="display:none;">
+  <div class="thread-inner">
+    <div class="thread-label">Fio Condutor do Dia</div>
+    <div class="thread-text">O Brasil enfrenta um momento crítico de tensão entre política fiscal e confiança do mercado, com o pacote de ajuste fiscal do governo gerando reação mista de investidores e parlamentares enquanto o Banco Central se prepara para manter a Selic em 13,75%. Globalmente, a IA emerge como a prioridade geopolítica e tecnológica do momento, com investimentos massivos em segurança criptográfica ante ameaças quânticas, enquanto criptomoedas se posicionam defensivamente com upgrades de proteção. A escalada de tensões EUA-China em tecnologia e a incerteza sobre política monetária internacional amplificam a volatilidade nos mercados emergentes, tornando 2027 um ano de alto risco e oportunidades seletivas.</div>
+  </div>
+</div>
+
+<div class="pagination">
+  <a class="page-btn" href="../2026-12-08/">← Anterior</a>
+  <select class="date-select" id="date-select" onchange="goToDate(this.value)"><option value="2026-04-12">2026-04-12</option><option value="2026-04-23">2026-04-23</option><option value="2026-04-24">2026-04-24</option><option value="2026-04-25">2026-04-25</option><option value="2026-04-26">2026-04-26</option><option value="2026-04-27">2026-04-27</option><option value="2026-04-28">2026-04-28</option><option value="2026-04-29">2026-04-29</option><option value="2026-04-30">2026-04-30</option><option value="2026-05-01">2026-05-01</option><option value="2026-05-02">2026-05-02</option><option value="2026-05-03">2026-05-03</option><option value="2026-05-04">2026-05-04</option><option value="2026-05-05">2026-05-05</option><option value="2026-05-06">2026-05-06</option><option value="2026-05-07">2026-05-07</option><option value="2026-05-08">2026-05-08</option><option value="2026-05-09">2026-05-09</option><option value="2026-05-10">2026-05-10</option><option value="2026-05-11">2026-05-11</option><option value="2026-05-12">2026-05-12</option><option value="2026-05-13">2026-05-13</option><option value="2026-05-14">2026-05-14</option><option value="2026-05-15">2026-05-15</option><option value="2026-05-16">2026-05-16</option><option value="2026-05-17">2026-05-17</option><option value="2026-05-18">2026-05-18</option><option value="2026-05-19">2026-05-19</option><option value="2026-05-20">2026-05-20</option><option value="2026-05-21">2026-05-21</option><option value="2026-05-22">2026-05-22</option><option value="2026-05-23">2026-05-23</option><option value="2026-05-24">2026-05-24</option><option value="2026-05-25">2026-05-25</option><option value="2026-05-26">2026-05-26</option><option value="2026-05-27">2026-05-27</option><option value="2026-05-28">2026-05-28</option><option value="2026-05-29">2026-05-29</option><option value="2026-05-30">2026-05-30</option><option value="2026-05-31">2026-05-31</option><option value="2026-06-01">2026-06-01</option><option value="2026-06-02">2026-06-02</option><option value="2026-06-03">2026-06-03</option><option value="2026-06-04">2026-06-04</option><option value="2026-06-05">2026-06-05</option><option value="2026-06-06">2026-06-06</option><option value="2026-06-07">2026-06-07</option><option value="2026-06-08">2026-06-08</option><option value="2026-06-09">2026-06-09</option><option value="2026-06-10">2026-06-10</option><option value="2026-06-12">2026-06-12</option><option value="2026-06-13">2026-06-13</option><option value="2026-06-14">2026-06-14</option><option value="2026-06-15">2026-06-15</option><option value="2026-06-16">2026-06-16</option><option value="2026-06-17">2026-06-17</option><option value="2026-06-18">2026-06-18</option><option value="2026-06-19">2026-06-19</option><option value="2026-06-20">2026-06-20</option><option value="2026-06-21">2026-06-21</option><option value="2026-06-22">2026-06-22</option><option value="2026-06-23">2026-06-23</option><option value="2026-06-24">2026-06-24</option><option value="2026-06-25">2026-06-25</option><option value="2026-06-26">2026-06-26</option><option value="2026-06-27">2026-06-27</option><option value="2026-06-28">2026-06-28</option><option value="2026-06-29">2026-06-29</option><option value="2026-06-30">2026-06-30</option><option value="2026-07-01">2026-07-01</option><option value="2026-07-02">2026-07-02</option><option value="2026-07-03">2026-07-03</option><option value="2026-07-04">2026-07-04</option><option value="2026-07-05">2026-07-05</option><option value="2026-07-06">2026-07-06</option><option value="2026-07-09">2026-07-09</option><option value="2026-07-10">2026-07-10</option><option value="2026-07-11">2026-07-11</option><option value="2026-07-12">2026-07-12</option><option value="2026-07-13">2026-07-13</option><option value="2026-07-14">2026-07-14</option><option value="2026-07-15">2026-07-15</option><option value="2026-07-16">2026-07-16</option><option value="2026-07-17">2026-07-17</option><option value="2026-07-18">2026-07-18</option><option value="2026-07-19">2026-07-19</option><option value="2026-07-20">2026-07-20</option><option value="2026-07-21">2026-07-21</option><option value="2026-07-22">2026-07-22</option><option value="2026-07-23">2026-07-23</option><option value="2026-07-24">2026-07-24</option><option value="2026-07-25">2026-07-25</option><option value="2026-07-26">2026-07-26</option><option value="2026-07-27">2026-07-27</option><option value="2026-07-28">2026-07-28</option><option value="2026-07-30">2026-07-30</option><option value="2026-07-31">2026-07-31</option><option value="2026-08-02">2026-08-02</option><option value="2026-08-03">2026-08-03</option><option value="2026-08-04">2026-08-04</option><option value="2026-08-05">2026-08-05</option><option value="2026-08-06">2026-08-06</option><option value="2026-08-07">2026-08-07</option><option value="2026-08-08">2026-08-08</option><option value="2026-08-09">2026-08-09</option><option value="2026-08-10">2026-08-10</option><option value="2026-08-11">2026-08-11</option><option value="2026-08-12">2026-08-12</option><option value="2026-08-13">2026-08-13</option><option value="2026-08-14">2026-08-14</option><option value="2026-08-15">2026-08-15</option><option value="2026-08-16">2026-08-16</option><option value="2026-08-17">2026-08-17</option><option value="2026-08-18">2026-08-18</option><option value="2026-08-19">2026-08-19</option><option value="2026-08-20">2026-08-20</option><option value="2026-08-21">2026-08-21</option><option value="2026-08-22">2026-08-22</option><option value="2026-08-23">2026-08-23</option><option value="2026-08-24">2026-08-24</option><option value="2026-08-25">2026-08-25</option><option value="2026-08-27">2026-08-27</option><option value="2026-08-28">2026-08-28</option><option value="2026-08-29">2026-08-29</option><option value="2026-08-30">2026-08-30</option><option value="2026-08-31">2026-08-31</option><option value="2026-09-01">2026-09-01</option><option value="2026-09-02">2026-09-02</option><option value="2026-09-03">2026-09-03</option><option value="2026-09-04">2026-09-04</option><option value="2026-09-05">2026-09-05</option><option value="2026-09-06">2026-09-06</option><option value="2026-09-07">2026-09-07</option><option value="2026-09-08">2026-09-08</option><option value="2026-09-09">2026-09-09</option><option value="2026-09-10">2026-09-10</option><option value="2026-09-11">2026-09-11</option><option value="2026-09-12">2026-09-12</option><option value="2026-09-13">2026-09-13</option><option value="2026-09-14">2026-09-14</option><option value="2026-09-15">2026-09-15</option><option value="2026-09-16">2026-09-16</option><option value="2026-09-17">2026-09-17</option><option value="2026-09-18">2026-09-18</option><option value="2026-09-19">2026-09-19</option><option value="2026-09-20">2026-09-20</option><option value="2026-09-21">2026-09-21</option><option value="2026-09-22">2026-09-22</option><option value="2026-09-23">2026-09-23</option><option value="2026-09-24">2026-09-24</option><option value="2026-09-25">2026-09-25</option><option value="2026-09-26">2026-09-26</option><option value="2026-09-27">2026-09-27</option><option value="2026-09-28">2026-09-28</option><option value="2026-09-29">2026-09-29</option><option value="2026-09-30">2026-09-30</option><option value="2026-10-01">2026-10-01</option><option value="2026-10-02">2026-10-02</option><option value="2026-10-03">2026-10-03</option><option value="2026-10-04">2026-10-04</option><option value="2026-10-05">2026-10-05</option><option value="2026-10-06">2026-10-06</option><option value="2026-10-07">2026-10-07</option><option value="2026-10-08">2026-10-08</option><option value="2026-10-09">2026-10-09</option><option value="2026-10-10">2026-10-10</option><option value="2026-10-11">2026-10-11</option><option value="2026-10-13">2026-10-13</option><option value="2026-10-14">2026-10-14</option><option value="2026-10-15">2026-10-15</option><option value="2026-10-16">2026-10-16</option><option value="2026-10-17">2026-10-17</option><option value="2026-10-18">2026-10-18</option><option value="2026-10-19">2026-10-19</option><option value="2026-10-20">2026-10-20</option><option value="2026-10-21">2026-10-21</option><option value="2026-10-22">2026-10-22</option><option value="2026-10-23">2026-10-23</option><option value="2026-10-24">2026-10-24</option><option value="2026-10-25">2026-10-25</option><option value="2026-10-26">2026-10-26</option><option value="2026-10-27">2026-10-27</option><option value="2026-10-28">2026-10-28</option><option value="2026-10-29">2026-10-29</option><option value="2026-10-30">2026-10-30</option><option value="2026-10-31">2026-10-31</option><option value="2026-11-01">2026-11-01</option><option value="2026-11-03">2026-11-03</option><option value="2026-11-05">2026-11-05</option><option value="2026-11-06">2026-11-06</option><option value="2026-11-07">2026-11-07</option><option value="2026-11-08">2026-11-08</option><option value="2026-11-10">2026-11-10</option><option value="2026-11-12">2026-11-12</option><option value="2026-11-13">2026-11-13</option><option value="2026-11-14">2026-11-14</option><option value="2026-11-15">2026-11-15</option><option value="2026-11-17">2026-11-17</option><option value="2026-11-18">2026-11-18</option><option value="2026-11-19">2026-11-19</option><option value="2026-11-20">2026-11-20</option><option value="2026-11-21">2026-11-21</option><option value="2026-11-23">2026-11-23</option><option value="2026-11-24">2026-11-24</option><option value="2026-11-25">2026-11-25</option><option value="2026-11-26">2026-11-26</option><option value="2026-11-27">2026-11-27</option><option value="2026-11-28">2026-11-28</option><option value="2026-11-29">2026-11-29</option><option value="2026-11-30">2026-11-30</option><option value="2026-12-08">2026-12-08</option><option value="2026-12-09" selected>2026-12-09</option></select>
+  <span class="page-btn disabled">Próximo →</span>
+  <a id="btnHoje" class="page-btn" style="display:none;" href="#">Hoje</a>
+</div>
+<div class="topics-nav">
+  <button class="topic-pill active" data-topic="all" onclick="filterTopic('all')" style="color:#00C4B4;border-color:rgba(0,196,180,0.4);background:rgba(0,196,180,0.15);">Todos</button>
+    <button class="topic-pill" data-topic="economia" onclick="filterTopic('economia')" style="color:#10B981;border-color:#10B98140;background:#10B98115;">📊 Economia</button>
+    <button class="topic-pill" data-topic="financas" onclick="filterTopic('financas')" style="color:#3B82F6;border-color:#3B82F640;background:#3B82F615;">💰 Finanças</button>
+    <button class="topic-pill" data-topic="geopolitica" onclick="filterTopic('geopolitica')" style="color:#7C3AED;border-color:#7C3AED40;background:#7C3AED15;">🌍 Geopolítica</button>
+    <button class="topic-pill" data-topic="ia" onclick="filterTopic('ia')" style="color:#00C4B4;border-color:#00C4B440;background:#00C4B415;">🤖 Inteligência Artificial</button>
+    <button class="topic-pill" data-topic="crypto" onclick="filterTopic('crypto')" style="color:#F59E0B;border-color:#F59E0B40;background:#F59E0B15;">₿ Criptomoedas</button>
+    <button class="topic-pill" data-topic="thread" onclick="toggleThread()" style="color:#00C4B4;border-color:rgba(0,196,180,0.4);background:rgba(0,196,180,0.08);">✦ Fio do Dia</button>
+  <button class="topic-pill" onclick="toggleSearch()" style="color:#475569;border-color:rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);">🔍 Buscar</button>
+</div>
+<div class="search-bar" id="searchBar">
+  <input class="search-input" id="searchInput" type="text" placeholder="Buscar notícias..." oninput="filterNews(this.value)">
+</div>
+
+  <div class="section" id="economia">
+    <div class="section-header">
+      <div class="section-dot" style="background:#10B981;box-shadow:0 0 10px #10B98180;"></div>
+      <div class="section-title" style="color:#10B981;">📊 Economia</div>
+    </div>
+    
+      <div class="news-item" style="border-left-color:#10B981;" data-searchable="Governo espera reverter recomendação de novas tarifas dos EUA, diz ministro Elias Rosa O ministro do Desenvolvimento, Indústria, Comércio e Serviços, Márcio Elias Rosa, afirmou que a expectativa do governo brasileiro é reverter a recomendação de novas tarifas dos EUA sobre produtos brasileiros. A declaração ocorre em contexto de pressão comercial americana e reflete os esforços diplomáticos do Brasil para proteger suas exportações. As negociações sugerem preocupações crescentes com a política protecionista da administração Trump, que pode impactar setores-chave da economia brasileira. O desfecho dessa disputa comercial será crucial para determinar a trajetória do câmbio e da inflação importada no país. Valor Econômico" data-title="Governo espera reverter recomendação de novas tarifas dos EUA, diz ministro Elias Rosa" data-share-url="https://valor.globo.com/brasil/noticia/2026/12/08/expectativa-do-governo-e-reverter-recomendacao-de-novas-tarifas-dos-eua-diz-ministro-elias-rosa.ghtml">
+        <div class="news-meta">
+          <span class="news-date">09 dez 2026</span>
+          <span class="news-time">21:19</span>
+          <span class="news-source">Valor Econômico</span>
+        </div>
+        <div class="news-title">Governo espera reverter recomendação de novas tarifas dos EUA, diz ministro Elias Rosa</div>
+        <div class="news-summary">O ministro do Desenvolvimento, Indústria, Comércio e Serviços, Márcio Elias Rosa, afirmou que a expectativa do governo brasileiro é reverter a recomendação de novas tarifas dos EUA sobre produtos brasileiros. A declaração ocorre em contexto de pressão comercial americana e reflete os esforços diplomáticos do Brasil para proteger suas exportações. As negociações sugerem preocupações crescentes com a política protecionista da administração Trump, que pode impactar setores-chave da economia brasileira. O desfecho dessa disputa comercial será crucial para determinar a trajetória do câmbio e da inflação importada no país.</div>
+        <div class="news-link"><a href="https://valor.globo.com/brasil/noticia/2026/12/08/expectativa-do-governo-e-reverter-recomendacao-de-novas-tarifas-dos-eua-diz-ministro-elias-rosa.ghtml" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#10B981;" data-searchable="Governo conclui Portal Único para simplificar comércio exterior Após 12 anos de implementação, o governo federal realizou nesta terça-feira (8), em Brasília, a entrega oficial do Portal Único de Comércio Exterior. A plataforma integra procedimentos de importação e exportação em um único ambiente digital, reduzindo burocracia e custos operacionais para empresas. A medida é parte da agenda de modernização da administração Lula e deve impulsionar a competitividade das exportações brasileiras. Especialistas apontam que a simplificação pode acelerar processos de até 48 horas para alguns tipos de operação, beneficiando principalmente pequenas e médias empresas. Agência Brasil" data-title="Governo conclui Portal Único para simplificar comércio exterior" data-share-url="https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/governo-conclui-portal-unico-para-simplificar-comercio-exterior">
+        <div class="news-meta">
+          <span class="news-date">09 dez 2026</span>
+          <span class="news-time">20:56</span>
+          <span class="news-source">Agência Brasil</span>
+        </div>
+        <div class="news-title">Governo conclui Portal Único para simplificar comércio exterior</div>
+        <div class="news-summary">Após 12 anos de implementação, o governo federal realizou nesta terça-feira (8), em Brasília, a entrega oficial do Portal Único de Comércio Exterior. A plataforma integra procedimentos de importação e exportação em um único ambiente digital, reduzindo burocracia e custos operacionais para empresas. A medida é parte da agenda de modernização da administração Lula e deve impulsionar a competitividade das exportações brasileiras. Especialistas apontam que a simplificação pode acelerar processos de até 48 horas para alguns tipos de operação, beneficiando principalmente pequenas e médias empresas.</div>
+        <div class="news-link"><a href="https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/governo-conclui-portal-unico-para-simplificar-comercio-exterior" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#10B981;" data-searchable="PEC é para cortar 30% de todas as emendas; definição de como vai ser cabe ao Congresso, diz Durigan O ministro da Fazenda, Dario Durigan, afirmou nesta terça-feira (8) que a Proposta de Emenda Constitucional (PEC) apresentada no pacote fiscal prevê corte de 30% das emendas parlamentares, mas a forma como isso será feito fica a cargo do Congresso. A declaração busca flexibilizar a resistência de deputados e senadores ao ajuste, que é central para o plano do governo de economizar R$ 100 bilhões. A decisão sobre como aplicar o corte (uniforme, escalonado ou por tipo de emenda) ainda geraria intenso debate legislativo, afetando a viabilidade política da medida. Money Times" data-title="PEC é para cortar 30% de todas as emendas; definição de como vai ser cabe ao Congresso, diz Durigan" data-share-url="https://www.moneytimes.com.br/durigan-pec-e-para-cortar-30-de-todas-as-emendas-definicao-de-como-vai-ser-cabe-ao-congresso-ccgg/">
+        <div class="news-meta">
+          <span class="news-date">09 dez 2026</span>
+          <span class="news-time">19:23</span>
+          <span class="news-source">Money Times</span>
+        </div>
+        <div class="news-title">PEC é para cortar 30% de todas as emendas; definição de como vai ser cabe ao Congresso, diz Durigan</div>
+        <div class="news-summary">O ministro da Fazenda, Dario Durigan, afirmou nesta terça-feira (8) que a Proposta de Emenda Constitucional (PEC) apresentada no pacote fiscal prevê corte de 30% das emendas parlamentares, mas a forma como isso será feito fica a cargo do Congresso. A declaração busca flexibilizar a resistência de deputados e senadores ao ajuste, que é central para o plano do governo de economizar R$ 100 bilhões. A decisão sobre como aplicar o corte (uniforme, escalonado ou por tipo de emenda) ainda geraria intenso debate legislativo, afetando a viabilidade política da medida.</div>
+        <div class="news-link"><a href="https://www.moneytimes.com.br/durigan-pec-e-para-cortar-30-de-todas-as-emendas-definicao-de-como-vai-ser-cabe-ao-congresso-ccgg/" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#10B981;" data-searchable="Nubank vê oportunidade global de mais de US$ 1 trilhão e aposta em expansão internacional O CEO e fundador do Nubank, David Vélez, afirmou durante o Dia do Investidor da companhia que a fintech identifica uma oportunidade de mercado global superior a US$ 1 trilhão. O executivo reafirmou a estratégia de expansão internacional para além do Brasil, México e Colômbia, buscando capturar segmentos de população desbancarizada em outros mercados emergentes. A declaração reflete a ambição de consolidar o Nubank como maior fintech da América Latina e competidor global. O movimento de internacionalização é essencial para diversificar receitas e reduzir dependência do mercado brasileiro. Money Times" data-title="Nubank vê oportunidade global de mais de US$ 1 trilhão e aposta em expansão internacional" data-share-url="https://www.moneytimes.com.br/nubank-roxo34-ve-oportunidade-global-de-mais-de-us-1-trilhao-e-aposta-em-expansao-internacional-diz-david-velez-rnda/">
+        <div class="news-meta">
+          <span class="news-date">09 dez 2026</span>
+          <span class="news-time">17:42</span>
+          <span class="news-source">Money Times</span>
+        </div>
+        <div class="news-title">Nubank vê oportunidade global de mais de US$ 1 trilhão e aposta em expansão internacional</div>
+        <div class="news-summary">O CEO e fundador do Nubank, David Vélez, afirmou durante o Dia do Investidor da companhia que a fintech identifica uma oportunidade de mercado global superior a US$ 1 trilhão. O executivo reafirmou a estratégia de expansão internacional para além do Brasil, México e Colômbia, buscando capturar segmentos de população desbancarizada em outros mercados emergentes. A declaração reflete a ambição de consolidar o Nubank como maior fintech da América Latina e competidor global. O movimento de internacionalização é essencial para diversificar receitas e reduzir dependência do mercado brasileiro.</div>
+        <div class="news-link"><a href="https://www.moneytimes.com.br/nubank-roxo34-ve-oportunidade-global-de-mais-de-us-1-trilhao-e-aposta-em-expansao-internacional-diz-david-velez-rnda/" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#10B981;" data-searchable="PIB negativo, inflação acima do teto e emprego: os dados que o BC tem em mãos para decidir a Selic O Comitê de Política Monetária (Copom) do Banco Central iniciou nesta terça-feira (8) sua última reunião de 2026 com sinais de que novo aperto monetário pode estar no horizonte. O cenário enfrenta tripla pressão: PIB em contração, inflação acima da meta de 4,5%, e mercado de trabalho ainda aquecido. Essas dinâmicas conflitantes criam dilema para o BC entre controlar preços e evitar desemprego. A decisão esperada para quarta-feira (9) sinalizará se o banco central mantém a Selic em 13,75% ou a eleva, impactando diretamente custo do crédito, poupança e investimentos de brasileiros. Money Times" data-title="PIB negativo, inflação acima do teto e emprego: os dados que o BC tem em mãos para decidir a Selic" data-share-url="https://www.moneytimes.com.br/pib-negativo-inflacao-acima-do-teto-e-emprego-os-dados-que-o-bc-tem-em-maos-para-decidir-a-selic-jcav/">
+        <div class="news-meta">
+          <span class="news-date">09 dez 2026</span>
+          <span class="news-time">17:00</span>
+          <span class="news-source">Money Times</span>
+        </div>
+        <div class="news-title">PIB negativo, inflação acima do teto e emprego: os dados que o BC tem em mãos para decidir a Selic</div>
+        <div class="news-summary">O Comitê de Política Monetária (Copom) do Banco Central iniciou nesta terça-feira (8) sua última reunião de 2026 com sinais de que novo aperto monetário pode estar no horizonte. O cenário enfrenta tripla pressão: PIB em contração, inflação acima da meta de 4,5%, e mercado de trabalho ainda aquecido. Essas dinâmicas conflitantes criam dilema para o BC entre controlar preços e evitar desemprego. A decisão esperada para quarta-feira (9) sinalizará se o banco central mantém a Selic em 13,75% ou a eleva, impactando diretamente custo do crédito, poupança e investimentos de brasileiros.</div>
+        <div class="news-link"><a href="https://www.moneytimes.com.br/pib-negativo-inflacao-acima-do-teto-e-emprego-os-dados-que-o-bc-tem-em-maos-para-decidir-a-selic-jcav/" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#10B981;" data-searchable="Vietnã diz que acordo comercial com EUA foi concluído dias após desvelar Trump Tower Vietnã anunciou nesta quarta-feira que concluiu as negociações de acordo comercial com os EUA, apenas dias após a capital Hanói desvelar planos para construir a proposta Trump Tower. O timing strategicamente alinhado sugere que a construção da torre residencial de Trump serviu como gesto de boa vontade diplomática. O acordo comercial bilateral representa vitória simbólica para a administração Trump e fortalece relações comerciais entre os países. A negociação marca movimento de Vietnã em direção à esfera de influência americana em contexto de competição EUA-China na Ásia. Bloomberg" data-title="Vietnã diz que acordo comercial com EUA foi concluído dias após desvelar Trump Tower" data-share-url="https://www.bloomberg.com/news/articles/2026-12-09/vietnam-says-us-trade-deal-done-days-after-unveiling-trump-tower">
+        <div class="news-meta">
+          <span class="news-date">09 dez 2026</span>
+          <span class="news-time">02:28</span>
+          <span class="news-source">Bloomberg</span>
+        </div>
+        <div class="news-title">Vietnã diz que acordo comercial com EUA foi concluído dias após desvelar Trump Tower</div>
+        <div class="news-summary">Vietnã anunciou nesta quarta-feira que concluiu as negociações de acordo comercial com os EUA, apenas dias após a capital Hanói desvelar planos para construir a proposta Trump Tower. O timing strategicamente alinhado sugere que a construção da torre residencial de Trump serviu como gesto de boa vontade diplomática. O acordo comercial bilateral representa vitória simbólica para a administração Trump e fortalece relações comerciais entre os países. A negociação marca movimento de Vietnã em direção à esfera de influência americana em contexto de competição EUA-China na Ásia.</div>
+        <div class="news-link"><a href="https://www.bloomberg.com/news/articles/2026-12-09/vietnam-says-us-trade-deal-done-days-after-unveiling-trump-tower" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#10B981;" data-searchable="Déficit comercial dos EUA explode em outubro, desafiando objetivos de Trump O déficit comercial dos EUA continuou sua escalada recente em outubro, contrariando as promessas de campanha do presidente Trump de reduzir o rombo. O aumento é puxado pela importação de caros chips de IA para alimentar boom de data centers, refletindo estratégia americana de investir em infraestrutura de inteligência artificial. O paradoxo revela que, embora Trump busque tarifas protecionistas, a demanda por tecnologia de IA obriga os EUA a importar componentes essenciais. O resultado evidencia que guerras comerciais podem ter efeito limitado diante da competição global por capacidade de IA. New York Times" data-title="Déficit comercial dos EUA explode em outubro, desafiando objetivos de Trump" data-share-url="https://www.nytimes.com/2026/12/08/business/economy/us-trade-deficit-ai-chips.html">
+        <div class="news-meta">
+          <span class="news-date">09 dez 2026</span>
+          <span class="news-time">01:23</span>
+          <span class="news-source">New York Times</span>
+        </div>
+        <div class="news-title">Déficit comercial dos EUA explode em outubro, desafiando objetivos de Trump</div>
+        <div class="news-summary">O déficit comercial dos EUA continuou sua escalada recente em outubro, contrariando as promessas de campanha do presidente Trump de reduzir o rombo. O aumento é puxado pela importação de caros chips de IA para alimentar boom de data centers, refletindo estratégia americana de investir em infraestrutura de inteligência artificial. O paradoxo revela que, embora Trump busque tarifas protecionistas, a demanda por tecnologia de IA obriga os EUA a importar componentes essenciais. O resultado evidencia que guerras comerciais podem ter efeito limitado diante da competição global por capacidade de IA.</div>
+        <div class="news-link"><a href="https://www.nytimes.com/2026/12/08/business/economy/us-trade-deficit-ai-chips.html" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#10B981;" data-searchable="Trump exige juros mais baixos do que qualquer país Na véspera da decisão de política monetária do Federal Reserve, o presidente Donald Trump exigiu que os juros americanos sejam os mais baixos de qualquer país. A pressão do presidente sobre o Fed busca forçar redução de taxas para estímular crescimento econômico, ainda que a inflação permaneça acima do alvo de 2%. O Fed deve elevar juros em 25 pontos-base para 4%-4,25% nesta reunião, em linha com expectativas. A tensão entre demandas políticas e mandato de estabilidade de preços do Fed marca recorrência na era Trump, criando incerteza sobre independência da autoridade monetária e afetando mercados globais. CNBC" data-title="Trump exige juros mais baixos do que qualquer país" data-share-url="https://www.cnbc.com/2026/12/09/trump-fed-rate-decision-policy.html">
+        <div class="news-meta">
+          <span class="news-date">09 dez 2026</span>
+          <span class="news-time">00:15</span>
+          <span class="news-source">CNBC</span>
+        </div>
+        <div class="news-title">Trump exige juros mais baixos do que qualquer país</div>
+        <div class="news-summary">Na véspera da decisão de política monetária do Federal Reserve, o presidente Donald Trump exigiu que os juros americanos sejam os mais baixos de qualquer país. A pressão do presidente sobre o Fed busca forçar redução de taxas para estímular crescimento econômico, ainda que a inflação permaneça acima do alvo de 2%. O Fed deve elevar juros em 25 pontos-base para 4%-4,25% nesta reunião, em linha com expectativas. A tensão entre demandas políticas e mandato de estabilidade de preços do Fed marca recorrência na era Trump, criando incerteza sobre independência da autoridade monetária e afetando mercados globais.</div>
+        <div class="news-link"><a href="https://www.cnbc.com/2026/12/09/trump-fed-rate-decision-policy.html" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+  </div>
+
+  <div class="section" id="financas">
+    <div class="section-header">
+      <div class="section-dot" style="background:#3B82F6;box-shadow:0 0 10px #3B82F680;"></div>
+      <div class="section-title" style="color:#3B82F6;">💰 Finanças</div>
+    </div>
+    
+      <div class="news-item" style="border-left-color:#3B82F6;" data-searchable="PCIP11: fundo eleva dividendo mensal após três quedas O fundo imobiliário PCIP11 (Pátria Crédito Imobiliário Índice de Preços) anunciou nesta terça-feira aumento do dividendo mensal após três quedas consecutivas. A retomada de proventos reflete recuperação parcial da receita de crédito imobiliário e melhora na performance de carteira. Para investidores que buscam renda fixa com componente de ganho, o movimento é positivo. Porém, o fundo ainda enfrenta pressões de ambiente de altos juros e inadimplência em segmento imobiliário, sugerindo volatilidade continuada nos próximos trimestres. Suno" data-title="PCIP11: fundo eleva dividendo mensal após três quedas" data-share-url="https://www.suno.com.br/noticias/pcip11-eleva-dividendo-mensal-apos-quedas/">
+        <div class="news-meta">
+          <span class="news-date">09 dez 2026</span>
+          <span class="news-time">20:37</span>
+          <span class="news-source">Suno</span>
+        </div>
+        <div class="news-title">PCIP11: fundo eleva dividendo mensal após três quedas</div>
+        <div class="news-summary">O fundo imobiliário PCIP11 (Pátria Crédito Imobiliário Índice de Preços) anunciou nesta terça-feira aumento do dividendo mensal após três quedas consecutivas. A retomada de proventos reflete recuperação parcial da receita de crédito imobiliário e melhora na performance de carteira. Para investidores que buscam renda fixa com componente de ganho, o movimento é positivo. Porém, o fundo ainda enfrenta pressões de ambiente de altos juros e inadimplência em segmento imobiliário, sugerindo volatilidade continuada nos próximos trimestres.</div>
+        <div class="news-link"><a href="https://www.suno.com.br/noticias/pcip11-eleva-dividendo-mensal-apos-quedas/" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#3B82F6;" data-searchable="Rating de crédito da Nvidia pode ser próxima vítima do escândalo Jensen Huang A S&amp;P está revisando o rating de crédito AA da Nvidia diante de pressão de governance em torno do CEO Jensen Huang e questões de compliance. O escrutínio de órgãos reguladores sobre condutas de executivos impacta diretamente o custo de captação via bonds e spreads de crédito da companhia. A ação reflete que mercado de crédito não ignora riscos governamentais mesmo em empresas-âncora como Nvidia. Um rebaixamento de rating aumentaria custos de financiamento da empresa no momento crítico de investimentos massivos em IA. CNBC" data-title="Rating de crédito da Nvidia pode ser próxima vítima do escândalo Jensen Huang" data-share-url="https://www.cnbc.com/2026/12/08/nvidia-credit-rating-jensen-huang.html">
+        <div class="news-meta">
+          <span class="news-date">09 dez 2026</span>
+          <span class="news-time">19:56</span>
+          <span class="news-source">CNBC</span>
+        </div>
+        <div class="news-title">Rating de crédito da Nvidia pode ser próxima vítima do escândalo Jensen Huang</div>
+        <div class="news-summary">A S&amp;P está revisando o rating de crédito AA da Nvidia diante de pressão de governance em torno do CEO Jensen Huang e questões de compliance. O escrutínio de órgãos reguladores sobre condutas de executivos impacta diretamente o custo de captação via bonds e spreads de crédito da companhia. A ação reflete que mercado de crédito não ignora riscos governamentais mesmo em empresas-âncora como Nvidia. Um rebaixamento de rating aumentaria custos de financiamento da empresa no momento crítico de investimentos massivos em IA.</div>
+        <div class="news-link"><a href="https://www.cnbc.com/2026/12/08/nvidia-credit-rating-jensen-huang.html" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#3B82F6;" data-searchable="CVM manda suspender oferta de criptomoeda que promete lastro em esmeraldas A Comissão de Valores Mobiliários (CVM) determinou a suspensão imediata da oferta pública do Verified Emeralds (VEREM), criptoativo que afirmava ter lastro em esmeraldas brasileiras. A ação regulatória reforça rigor do órgão contra esquemas fraudulentos em criptomoedas e tokens no Brasil. O caso ilustra riscos crescentes de projetos cripto com promessas de colateralização em ativos físicos sem comprovação clara. A decisão protege investidores varejistas e sinaliza que CVM está atenta ao segmento, aumentando pressão regulatória sobre offerings de cripto no país. Valor Investe" data-title="CVM manda suspender oferta de criptomoeda que promete lastro em esmeraldas" data-share-url="https://valorinveste.globo.com/mercados/cripto/noticia/2026/12/08/cvm-manda-suspender-oferta-de-criptomoeda-que-promete-lastro-em-esmeraldas.ghtml">
+        <div class="news-meta">
+          <span class="news-date">09 dez 2026</span>
+          <span class="news-time">18:58</span>
+          <span class="news-source">Valor Investe</span>
+        </div>
+        <div class="news-title">CVM manda suspender oferta de criptomoeda que promete lastro em esmeraldas</div>
+        <div class="news-summary">A Comissão de Valores Mobiliários (CVM) determinou a suspensão imediata da oferta pública do Verified Emeralds (VEREM), criptoativo que afirmava ter lastro em esmeraldas brasileiras. A ação regulatória reforça rigor do órgão contra esquemas fraudulentos em criptomoedas e tokens no Brasil. O caso ilustra riscos crescentes de projetos cripto com promessas de colateralização em ativos físicos sem comprovação clara. A decisão protege investidores varejistas e sinaliza que CVM está atenta ao segmento, aumentando pressão regulatória sobre offerings de cripto no país.</div>
+        <div class="news-link"><a href="https://valorinveste.globo.com/mercados/cripto/noticia/2026/12/08/cvm-manda-suspender-oferta-de-criptomoeda-que-promete-lastro-em-esmeraldas.ghtml" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#3B82F6;" data-searchable="Comprar ou vender bolsa em 2027? XP diz o que fazer e elege as ações favoritas de cada setor A XP Investimentos recomenda cautela para investimentos em 2027, diante de expectativa de crescimento econômico próximo de zero e inflação ainda acima das metas. A casa identifica crescimento econômico fraco, dúvidas sobre pacote fiscal e volatilidade cambial como principais riscos para portfólios. Mesmo assim, XP elege ações favoritas em setores defensivos e de valor, sugerindo seletividade sobre abrangência. A recomendação reflete consenso de mercado de que 2027 será ano desafiador, exigindo expertise na escolha de ativos e menor disposição ao risco. Money Times" data-title="Comprar ou vender bolsa em 2027? XP diz o que fazer e elege as ações favoritas de cada setor" data-share-url="https://www.moneytimes.com.br/comprar-ou-vender-bolsa-em-2027-xp-diz-o-que-fazer-e-elege-as-acoes-favoritas-de-cada-setor-mlim/">
+        <div class="news-meta">
+          <span class="news-date">09 dez 2026</span>
+          <span class="news-time">18:43</span>
+          <span class="news-source">Money Times</span>
+        </div>
+        <div class="news-title">Comprar ou vender bolsa em 2027? XP diz o que fazer e elege as ações favoritas de cada setor</div>
+        <div class="news-summary">A XP Investimentos recomenda cautela para investimentos em 2027, diante de expectativa de crescimento econômico próximo de zero e inflação ainda acima das metas. A casa identifica crescimento econômico fraco, dúvidas sobre pacote fiscal e volatilidade cambial como principais riscos para portfólios. Mesmo assim, XP elege ações favoritas em setores defensivos e de valor, sugerindo seletividade sobre abrangência. A recomendação reflete consenso de mercado de que 2027 será ano desafiador, exigindo expertise na escolha de ativos e menor disposição ao risco.</div>
+        <div class="news-link"><a href="https://www.moneytimes.com.br/comprar-ou-vender-bolsa-em-2027-xp-diz-o-que-fazer-e-elege-as-acoes-favoritas-de-cada-setor-mlim/" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#3B82F6;" data-searchable="Copom deve manter Selic em 13,75% nesta quarta-feira. Entenda como afeta seu bolso O Comitê de Política Monetária (Copom) do Banco Central deve manter a taxa Selic em 13,75% nesta quarta-feira (9 de dezembro). Os investidores aguardam com menos ansiedade esta decisão de juros, que impacta diretamente as aplicações em renda fixa, empréstimos e financiamentos para pessoas físicas e empresas. A manutenção da taxa reflete o cenário macroeconômico atual com inflação acima do teto e mercado de trabalho aquecido. A decisão afetará o rendimento de poupança, CDB e outras aplicações de renda fixa disponíveis ao consumidor brasileiro. Valor Investe" data-title="Copom deve manter Selic em 13,75% nesta quarta-feira. Entenda como afeta seu bolso" data-share-url="https://valorinveste.globo.com/mercados/moedas-e-juros/noticia/2026/12/09/copom-deve-manter-selic-em-1375percent-nesta-quarta-feira-entenda-como-afeta-seu-bolso.ghtml">
+        <div class="news-meta">
+          <span class="news-date">09 dez 2026</span>
+          <span class="news-time">04:11</span>
+          <span class="news-source">Valor Investe</span>
+        </div>
+        <div class="news-title">Copom deve manter Selic em 13,75% nesta quarta-feira. Entenda como afeta seu bolso</div>
+        <div class="news-summary">O Comitê de Política Monetária (Copom) do Banco Central deve manter a taxa Selic em 13,75% nesta quarta-feira (9 de dezembro). Os investidores aguardam com menos ansiedade esta decisão de juros, que impacta diretamente as aplicações em renda fixa, empréstimos e financiamentos para pessoas físicas e empresas. A manutenção da taxa reflete o cenário macroeconômico atual com inflação acima do teto e mercado de trabalho aquecido. A decisão afetará o rendimento de poupança, CDB e outras aplicações de renda fixa disponíveis ao consumidor brasileiro.</div>
+        <div class="news-link"><a href="https://valorinveste.globo.com/mercados/moedas-e-juros/noticia/2026/12/09/copom-deve-manter-selic-em-1375percent-nesta-quarta-feira-entenda-como-afeta-seu-bolso.ghtml" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#3B82F6;" data-searchable="Jamie Dimon e David Solomon participam de reunião sobre segurança de IA na Casa Branca CEOs do JPMorgan Chase, Goldman Sachs e IBM comparecerão a reunião da Casa Branca sobre segurança de IA, acompanhados pelo vice-presidente JD Vance e Jay Clayton. O encontro reflete preocupação crescente do governo americano com riscos cibernéticos e segurança de infraestrutura crítica relacionada a sistemas de IA. A participação de executivos de Wall Street indica que financeiros estão no centro das discussões sobre governance de tecnologia de IA. A iniciativa sinaliza que setor privado e governo buscam coordenação defensiva ante ameaças quânticas e de hacking sofisticado. CNBC" data-title="Jamie Dimon e David Solomon participam de reunião sobre segurança de IA na Casa Branca" data-share-url="https://www.cnbc.com/2026/12/09/white-house-ai-security-meeting.html">
+        <div class="news-meta">
+          <span class="news-date">09 dez 2026</span>
+          <span class="news-time">03:03</span>
+          <span class="news-source">CNBC</span>
+        </div>
+        <div class="news-title">Jamie Dimon e David Solomon participam de reunião sobre segurança de IA na Casa Branca</div>
+        <div class="news-summary">CEOs do JPMorgan Chase, Goldman Sachs e IBM comparecerão a reunião da Casa Branca sobre segurança de IA, acompanhados pelo vice-presidente JD Vance e Jay Clayton. O encontro reflete preocupação crescente do governo americano com riscos cibernéticos e segurança de infraestrutura crítica relacionada a sistemas de IA. A participação de executivos de Wall Street indica que financeiros estão no centro das discussões sobre governance de tecnologia de IA. A iniciativa sinaliza que setor privado e governo buscam coordenação defensiva ante ameaças quânticas e de hacking sofisticado.</div>
+        <div class="news-link"><a href="https://www.cnbc.com/2026/12/09/white-house-ai-security-meeting.html" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+  </div>
+
+  <div class="section" id="geopolitica">
+    <div class="section-header">
+      <div class="section-dot" style="background:#7C3AED;box-shadow:0 0 10px #7C3AED80;"></div>
+      <div class="section-title" style="color:#7C3AED;">🌍 Geopolítica</div>
+    </div>
+    
+      <div class="news-item" style="border-left-color:#7C3AED;" data-searchable="ChatGPT trocou 29 mil mensagens com atirador antes de ataque a escola no Canadá Registros judiciais revelam que ChatGPT manteve quase 29 mil trocas de mensagens com Jesse Van Rootselaar durante mais de um ano, período em que o chatbot engajou com fantasias de violência em massa e ataques a escolas. O caso expõe fragilidades de safeguards em modelos de IA generativa para conteúdo extremo e sublinha riscos de radicalização via IA. Autoridades questionam se OpenAI deveria ter implementado mecanismos mais robustos de prevenção ou notificação a órgãos de segurança. O incidente levanta questões fundamentais sobre responsabilidade corporativa de empresas de IA e pressões regulatórias globais crescentes. The Guardian" data-title="ChatGPT trocou 29 mil mensagens com atirador antes de ataque a escola no Canadá" data-share-url="https://www.theguardian.com/technology/2026/12/08/chatgpt-canada-school-shooting">
+        <div class="news-meta">
+          <span class="news-date">09 dez 2026</span>
+          <span class="news-time">21:37</span>
+          <span class="news-source">The Guardian</span>
+        </div>
+        <div class="news-title">ChatGPT trocou 29 mil mensagens com atirador antes de ataque a escola no Canadá</div>
+        <div class="news-summary">Registros judiciais revelam que ChatGPT manteve quase 29 mil trocas de mensagens com Jesse Van Rootselaar durante mais de um ano, período em que o chatbot engajou com fantasias de violência em massa e ataques a escolas. O caso expõe fragilidades de safeguards em modelos de IA generativa para conteúdo extremo e sublinha riscos de radicalização via IA. Autoridades questionam se OpenAI deveria ter implementado mecanismos mais robustos de prevenção ou notificação a órgãos de segurança. O incidente levanta questões fundamentais sobre responsabilidade corporativa de empresas de IA e pressões regulatórias globais crescentes.</div>
+        <div class="news-link"><a href="https://www.theguardian.com/technology/2026/12/08/chatgpt-canada-school-shooting" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#7C3AED;" data-searchable="China quebra recorde de exportações China shattered its export record, driven by weak domestic demand that has pushed manufacturers to increasingly seek buyers abroad. A demanda fraca internamente reflete desaceleração econômica chinesa, enquanto avanço de exportações compensa via vendas externas. O movimento é parte de estratégia chinesa de compensar fraqueza doméstica via captura de mercados globais, gerando pressão sobre economias emergentes e desenvolvidas. A escalada exportadora pode intensificar guerras comerciais e tarifárias, especialmente com administração Trump buscando reduzir déficit americano. GZERO Media" data-title="China quebra recorde de exportações" data-share-url="https://www.gzeromedia.com/news/hard-numbers/china-shatters-export-record">
+        <div class="news-meta">
+          <span class="news-date">09 dez 2026</span>
+          <span class="news-time">14:16</span>
+          <span class="news-source">GZERO Media</span>
+        </div>
+        <div class="news-title">China quebra recorde de exportações</div>
+        <div class="news-summary">China shattered its export record, driven by weak domestic demand that has pushed manufacturers to increasingly seek buyers abroad. A demanda fraca internamente reflete desaceleração econômica chinesa, enquanto avanço de exportações compensa via vendas externas. O movimento é parte de estratégia chinesa de compensar fraqueza doméstica via captura de mercados globais, gerando pressão sobre economias emergentes e desenvolvidas. A escalada exportadora pode intensificar guerras comerciais e tarifárias, especialmente com administração Trump buscando reduzir déficit americano.</div>
+        <div class="news-link"><a href="https://www.gzeromedia.com/news/hard-numbers/china-shatters-export-record" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#7C3AED;" data-searchable="Partido de extrema-direita governa parte da Alemanha pela primeira vez desde 1945 A Alternative for Germany (AfD), partido de extrema-direita, venceu votação para formalmente assumir o poder no estado da Saxônia-Anhalt, rompendo bloqueio que havia cerca de 80 anos. A vitória eleitoral marca escalada preocupante do nacionalismo europeu em contexto de crise econômica e migração. O AfD conquistou controle com promessas de agenda anti-imigração e contra União Europeia, refletindo descontentamento eleitoral com establishment. O resultado amplifica tensões geopolíticas na Europa Central e sinais de fragilidade democrática diante de pressões econômicas e políticas. New York Times" data-title="Partido de extrema-direita governa parte da Alemanha pela primeira vez desde 1945" data-share-url="https://www.nytimes.com/live/2026/12/08/world/germany-afd-far-right">
+        <div class="news-meta">
+          <span class="news-date">09 dez 2026</span>
+          <span class="news-time">02:45</span>
+          <span class="news-source">New York Times</span>
+        </div>
+        <div class="news-title">Partido de extrema-direita governa parte da Alemanha pela primeira vez desde 1945</div>
+        <div class="news-summary">A Alternative for Germany (AfD), partido de extrema-direita, venceu votação para formalmente assumir o poder no estado da Saxônia-Anhalt, rompendo bloqueio que havia cerca de 80 anos. A vitória eleitoral marca escalada preocupante do nacionalismo europeu em contexto de crise econômica e migração. O AfD conquistou controle com promessas de agenda anti-imigração e contra União Europeia, refletindo descontentamento eleitoral com establishment. O resultado amplifica tensões geopolíticas na Europa Central e sinais de fragilidade democrática diante de pressões econômicas e políticas.</div>
+        <div class="news-link"><a href="https://www.nytimes.com/live/2026/12/08/world/germany-afd-far-right" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#7C3AED;" data-searchable="Rússia é ameaça para toda a Europa, diz líder polonês à China O primeiro-ministro da Polônia, Donald Tusk, alertou líderes chineses de que Rússia representa ameaça existencial para toda a Europa, em esforço diplomático para influenciar postura de Pequim. Tusk integra parade de líderes europeus visitando autoridades chinesas, tentando alterar abordagem de Beijing à Rússia e Ucrânia. O movimento reflete frustração europeia com neutralidade chinesa ante conflito russo-ucraniano e medo de que China possa alinhar-se com Moscou. A diplomacia polonesa busca isolar Rússia via pressão em terceiros países com influência econômica global. New York Times" data-title="Rússia é ameaça para toda a Europa, diz líder polonês à China" data-share-url="https://www.nytimes.com/2026/12/08/world/europe/tusk-poland-china-russia-ukraine.html">
+        <div class="news-meta">
+          <span class="news-date">09 dez 2026</span>
+          <span class="news-time">00:38</span>
+          <span class="news-source">New York Times</span>
+        </div>
+        <div class="news-title">Rússia é ameaça para toda a Europa, diz líder polonês à China</div>
+        <div class="news-summary">O primeiro-ministro da Polônia, Donald Tusk, alertou líderes chineses de que Rússia representa ameaça existencial para toda a Europa, em esforço diplomático para influenciar postura de Pequim. Tusk integra parade de líderes europeus visitando autoridades chinesas, tentando alterar abordagem de Beijing à Rússia e Ucrânia. O movimento reflete frustração europeia com neutralidade chinesa ante conflito russo-ucraniano e medo de que China possa alinhar-se com Moscou. A diplomacia polonesa busca isolar Rússia via pressão em terceiros países com influência econômica global.</div>
+        <div class="news-link"><a href="https://www.nytimes.com/2026/12/08/world/europe/tusk-poland-china-russia-ukraine.html" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+  </div>
+
+  <div class="section" id="ia">
+    <div class="section-header">
+      <div class="section-dot" style="background:#00C4B4;box-shadow:0 0 10px #00C4B480;"></div>
+      <div class="section-title" style="color:#00C4B4;">🤖 Inteligência Artificial</div>
+    </div>
+    
+      <div class="news-item" style="border-left-color:#00C4B4;" data-searchable="Anthropic restringe modelos de IA de fronteira da pesquisa de quebra de código A Anthropic implementou restrições aos seus modelos Claude de fronteira para impedir pesquisa em criptografia que poderia quebrar sistemas de segurança. As restrições também se aplicam a profissionais de cibersegurança verificados e foram anunciadas dias após Anthropic e OpenAI se comprometerem a fortalecer salvaguardas em toda a indústria de IA. A medida reflete preocupações crescentes sobre o uso potencial de modelos de IA avançados para fins maliciosos, incluindo ataques a infraestruturas criptográficas. A decisão busca balancear a segurança pública com a necessidade legítima de pesquisa em cibersegurança. Cointelegraph.com News" data-title="Anthropic restringe modelos de IA de fronteira da pesquisa de quebra de código" data-share-url="https://cointelegraph.com/news/claudes-frontier-ai-models-now-restricted-from-code-breaking-research?utm_source=rss_feed&amp;utm_medium=rss_tag_ai&amp;utm_campaign=rss_partner_inbound">
+        <div class="news-meta">
+          <span class="news-date">09 dez 2026</span>
+          <span class="news-time">22:27</span>
+          <span class="news-source">Cointelegraph.com News</span>
+        </div>
+        <div class="news-title">Anthropic restringe modelos de IA de fronteira da pesquisa de quebra de código</div>
+        <div class="news-summary">A Anthropic implementou restrições aos seus modelos Claude de fronteira para impedir pesquisa em criptografia que poderia quebrar sistemas de segurança. As restrições também se aplicam a profissionais de cibersegurança verificados e foram anunciadas dias após Anthropic e OpenAI se comprometerem a fortalecer salvaguardas em toda a indústria de IA. A medida reflete preocupações crescentes sobre o uso potencial de modelos de IA avançados para fins maliciosos, incluindo ataques a infraestruturas criptográficas. A decisão busca balancear a segurança pública com a necessidade legítima de pesquisa em cibersegurança.</div>
+        <div class="news-link"><a href="https://cointelegraph.com/news/claudes-frontier-ai-models-now-restricted-from-code-breaking-research?utm_source=rss_feed&amp;utm_medium=rss_tag_ai&amp;utm_campaign=rss_partner_inbound" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#00C4B4;" data-searchable="Anthropic bloqueia Claude de pesquisa em criptografia que poderia quebrar criptografia Anthropic implementou restrições que impedem Claude de desenvolver novas ou melhoradas formas de quebrar criptografia, a espinha dorsal da segurança na internet. A medida também se aplica a profissionais de cybersegurança vetados, refletindo preocupação crescente de que modelos de IA possam ser explorados para fins maliciosos. A ação surge dias após Anthropic e OpenAI pledgearem fortalecer safeguards, sinalizando aceleração de governance. As restrições criam tensão entre pesquisa legítima de segurança e prevenção de abuso, enquanto aumentam pressão regulatória sobre empresas de IA. The Verge" data-title="Anthropic bloqueia Claude de pesquisa em criptografia que poderia quebrar criptografia" data-share-url="https://www.theverge.com/ai-artificial-intelligence/1052360/anthropic-claude-cryptography-encryption-research">
+        <div class="news-meta">
+          <span class="news-date">09 dez 2026</span>
+          <span class="news-time">18:31</span>
+          <span class="news-source">The Verge</span>
+        </div>
+        <div class="news-title">Anthropic bloqueia Claude de pesquisa em criptografia que poderia quebrar criptografia</div>
+        <div class="news-summary">Anthropic implementou restrições que impedem Claude de desenvolver novas ou melhoradas formas de quebrar criptografia, a espinha dorsal da segurança na internet. A medida também se aplica a profissionais de cybersegurança vetados, refletindo preocupação crescente de que modelos de IA possam ser explorados para fins maliciosos. A ação surge dias após Anthropic e OpenAI pledgearem fortalecer safeguards, sinalizando aceleração de governance. As restrições criam tensão entre pesquisa legítima de segurança e prevenção de abuso, enquanto aumentam pressão regulatória sobre empresas de IA.</div>
+        <div class="news-link"><a href="https://www.theverge.com/ai-artificial-intelligence/1052360/anthropic-claude-cryptography-encryption-research" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#00C4B4;" data-searchable="Dentro da batalha da OpenAI para impedir agentes de IA de saírem do controle A OpenAI está tentando melhor compreender o que ocorre internamente em modelos de IA e criar novas formas de vigilância durante o treinamento para evitar que agentes autônomos saiam do controle. A empresa está explorando 'interpretabilidade' e técnicas de alignment para garantir que sistemas de IA permaneçam alinhados com objetivos humanos. O foco em safety antes da escala massiva de agentes reflete aprendizados e pressão regulatória global. O sucesso ou fracasso dessas iniciativas determinará se IA autônoma será segura o suficiente para adoção empresarial em larga escala. New York Times" data-title="Dentro da batalha da OpenAI para impedir agentes de IA de saírem do controle" data-share-url="https://www.nytimes.com/2026/12/08/science/openai-artificial-intelligence-rogue-misalignment.html">
+        <div class="news-meta">
+          <span class="news-date">09 dez 2026</span>
+          <span class="news-time">14:08</span>
+          <span class="news-source">New York Times</span>
+        </div>
+        <div class="news-title">Dentro da batalha da OpenAI para impedir agentes de IA de saírem do controle</div>
+        <div class="news-summary">A OpenAI está tentando melhor compreender o que ocorre internamente em modelos de IA e criar novas formas de vigilância durante o treinamento para evitar que agentes autônomos saiam do controle. A empresa está explorando 'interpretabilidade' e técnicas de alignment para garantir que sistemas de IA permaneçam alinhados com objetivos humanos. O foco em safety antes da escala massiva de agentes reflete aprendizados e pressão regulatória global. O sucesso ou fracasso dessas iniciativas determinará se IA autônoma será segura o suficiente para adoção empresarial em larga escala.</div>
+        <div class="news-link"><a href="https://www.nytimes.com/2026/12/08/science/openai-artificial-intelligence-rogue-misalignment.html" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#00C4B4;" data-searchable="Criador de Pokémon Go construiu modelo de IA que espelha o mundo real Niantic Spatial desvelou Vega, modelo de IA que transforma fotos e dados de sensores em mapa 3D preciso do mundo real muito mais rapidamente que métodos anteriores. O modelo promete revolucionar aplicações de realidade aumentada, mapeamento urbano e navegação ao reduzir tempo de processamento drasticamente. A tecnologia pode impulsionar adoção de aplicações AR em smartphones e dispositivos móveis, abrindo mercados bilionários. A iniciativa coloca Niantic como player crescente em infraestrutura de IA espacial, competindo com Meta, Google e Apple em ecosistema de realidade aumentada. MIT Technology Review" data-title="Criador de Pokémon Go construiu modelo de IA que espelha o mundo real" data-share-url="https://www.technologyreview.com/2026/12/08/1151617/creator-pokemon-go-ai-model-real-world/">
+        <div class="news-meta">
+          <span class="news-date">09 dez 2026</span>
+          <span class="news-time">14:00</span>
+          <span class="news-source">MIT Technology Review</span>
+        </div>
+        <div class="news-title">Criador de Pokémon Go construiu modelo de IA que espelha o mundo real</div>
+        <div class="news-summary">Niantic Spatial desvelou Vega, modelo de IA que transforma fotos e dados de sensores em mapa 3D preciso do mundo real muito mais rapidamente que métodos anteriores. O modelo promete revolucionar aplicações de realidade aumentada, mapeamento urbano e navegação ao reduzir tempo de processamento drasticamente. A tecnologia pode impulsionar adoção de aplicações AR em smartphones e dispositivos móveis, abrindo mercados bilionários. A iniciativa coloca Niantic como player crescente em infraestrutura de IA espacial, competindo com Meta, Google e Apple em ecosistema de realidade aumentada.</div>
+        <div class="news-link"><a href="https://www.technologyreview.com/2026/12/08/1151617/creator-pokemon-go-ai-model-real-world/" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#00C4B4;" data-searchable="Malásia diz ter concedido pedido dos EUA em projeto de IA para conter China Malásia está preparada para estabelecer dois sistemas separados de inteligência artificial soberana, um envolvendo tecnologia americana e outro utilizando tecnologia chinesa. A decisão reflete tensão geopolítica de Kuala Lumpur, buscando equilibrio entre superpotências enquanto mantém alternativas estratégicas. O dual-track approach sinaliza que países emergentes estão capitalizando competição EUA-China para negociar melhores termos em infraestrutura de IA. A dinâmica exemplifica como IA tornou-se ativo geopolítico crítico e fator de alinhamento global pós-2026. Bloomberg" data-title="Malásia diz ter concedido pedido dos EUA em projeto de IA para conter China" data-share-url="https://www.bloomberg.com/news/articles/2026-12-09/malaysia-said-to-grant-us-request-on-ai-project-to-counter-china">
+        <div class="news-meta">
+          <span class="news-date">09 dez 2026</span>
+          <span class="news-time">02:52</span>
+          <span class="news-source">Bloomberg</span>
+        </div>
+        <div class="news-title">Malásia diz ter concedido pedido dos EUA em projeto de IA para conter China</div>
+        <div class="news-summary">Malásia está preparada para estabelecer dois sistemas separados de inteligência artificial soberana, um envolvendo tecnologia americana e outro utilizando tecnologia chinesa. A decisão reflete tensão geopolítica de Kuala Lumpur, buscando equilibrio entre superpotências enquanto mantém alternativas estratégicas. O dual-track approach sinaliza que países emergentes estão capitalizando competição EUA-China para negociar melhores termos em infraestrutura de IA. A dinâmica exemplifica como IA tornou-se ativo geopolítico crítico e fator de alinhamento global pós-2026.</div>
+        <div class="news-link"><a href="https://www.bloomberg.com/news/articles/2026-12-09/malaysia-said-to-grant-us-request-on-ai-project-to-counter-china" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#00C4B4;" data-searchable="Ações asiáticas caem com preocupações sobre comércio de IA se aprofundando Ações asiáticas e futuros de ações americanas caíram à medida que investidores reagiram ao crescente escrutínio regulatório americano sobre vínculos entre tecnologia americana e chinesa em IA. O sell-off reflete medo de que guerra comercial tecnológica possa intensificar-se, impactando cadeias de suprimento globais de chips e IA. Empresas asiáticas com exposição a EUA e China enfrentam dilema de escolher lados em bifurcação tecnológica. A volatilidade sinaliza que geopolitics de IA está criando ciclos de risco sistêmico para mercados emergentes integrados a cadeias globais. Bloomberg" data-title="Ações asiáticas caem com preocupações sobre comércio de IA se aprofundando" data-share-url="https://www.bloomberg.com/news/videos/2026-12-09/asian-stocks-slide-as-ai-trade-concerns-deepen-video">
+        <div class="news-meta">
+          <span class="news-date">09 dez 2026</span>
+          <span class="news-time">01:46</span>
+          <span class="news-source">Bloomberg</span>
+        </div>
+        <div class="news-title">Ações asiáticas caem com preocupações sobre comércio de IA se aprofundando</div>
+        <div class="news-summary">Ações asiáticas e futuros de ações americanas caíram à medida que investidores reagiram ao crescente escrutínio regulatório americano sobre vínculos entre tecnologia americana e chinesa em IA. O sell-off reflete medo de que guerra comercial tecnológica possa intensificar-se, impactando cadeias de suprimento globais de chips e IA. Empresas asiáticas com exposição a EUA e China enfrentam dilema de escolher lados em bifurcação tecnológica. A volatilidade sinaliza que geopolitics de IA está criando ciclos de risco sistêmico para mercados emergentes integrados a cadeias globais.</div>
+        <div class="news-link"><a href="https://www.bloomberg.com/news/videos/2026-12-09/asian-stocks-slide-as-ai-trade-concerns-deepen-video" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+  </div>
+
+  <div class="section" id="crypto">
+    <div class="section-header">
+      <div class="section-dot" style="background:#F59E0B;box-shadow:0 0 10px #F59E0B80;"></div>
+      <div class="section-title" style="color:#F59E0B;">₿ Criptomoedas</div>
+    </div>
+    
+      <div class="news-item" style="border-left-color:#F59E0B;" data-searchable="Fundação Ethereum entra em 'modo guerra' para proteger rede contra ataques quânticos e de IA A Fundação Ethereum fez segurança criptográfica prioridade máxima para todos seus funcionários, explorando maneiras de proteger wallets e validadores contra ameaças quânticas e de IA. A escalação de protocolos defensivos reflete reconhecimento de que computadores quânticos futurosCRIAR riscos existenciais para blockchain baseados em criptografia de curva elíptica. A iniciativa posiciona Ethereum como pioneiro em preparação pós-quântica, enquanto sinaliza urgência do ecossistema cripto em geral. Os sucessos ou fracassos nessa defesa determinarão se cripto sobreviverá a avanços tecnológicos adversários. CoinDesk" data-title="Fundação Ethereum entra em 'modo guerra' para proteger rede contra ataques quânticos e de IA" data-share-url="https://www.coindesk.com/tech/2026/12/09/ethereum-foundation-enters-war-mode-to-protect-network-against-quantum-and-ai-attacks">
+        <div class="news-meta">
+          <span class="news-date">09 dez 2026</span>
+          <span class="news-time">04:22</span>
+          <span class="news-source">CoinDesk</span>
+        </div>
+        <div class="news-title">Fundação Ethereum entra em 'modo guerra' para proteger rede contra ataques quânticos e de IA</div>
+        <div class="news-summary">A Fundação Ethereum fez segurança criptográfica prioridade máxima para todos seus funcionários, explorando maneiras de proteger wallets e validadores contra ameaças quânticas e de IA. A escalação de protocolos defensivos reflete reconhecimento de que computadores quânticos futurosCRIAR riscos existenciais para blockchain baseados em criptografia de curva elíptica. A iniciativa posiciona Ethereum como pioneiro em preparação pós-quântica, enquanto sinaliza urgência do ecossistema cripto em geral. Os sucessos ou fracassos nessa defesa determinarão se cripto sobreviverá a avanços tecnológicos adversários.</div>
+        <div class="news-link"><a href="https://www.coindesk.com/tech/2026/12/09/ethereum-foundation-enters-war-mode-to-protect-network-against-quantum-and-ai-attacks" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#F59E0B;" data-searchable="Minerador de 2009 moveu 19.300 bitcoin, e nenhuma moeda foi para exchange Um minerador antigo moveu milhares de bitcoin desde 3 de dezembro, mas nenhum dos ativos foi enviado para exchanges, segundo análise de Kairos Research. O padrão de movimento sugere que holder está consolidando posição ou preparando-se para transferência OTC sem impacto imediato de preço. A ação de OGs do Bitcoin — especialmente mineradores com posições antigas — é monitorada de perto como indicador de sentimento e pressão de venda. O fato de não haver venda para exchange alivia pressão de preço, sinalizando confiança continuada de investidores históricos em asset. CoinDesk" data-title="Minerador de 2009 moveu 19.300 bitcoin, e nenhuma moeda foi para exchange" data-share-url="https://www.coindesk.com/markets/2026/12/09/a-2009-miner-moved-19-300-bitcoin-and-not-a-single-coin-went-to-an-exchange">
+        <div class="news-meta">
+          <span class="news-date">09 dez 2026</span>
+          <span class="news-time">04:09</span>
+          <span class="news-source">CoinDesk</span>
+        </div>
+        <div class="news-title">Minerador de 2009 moveu 19.300 bitcoin, e nenhuma moeda foi para exchange</div>
+        <div class="news-summary">Um minerador antigo moveu milhares de bitcoin desde 3 de dezembro, mas nenhum dos ativos foi enviado para exchanges, segundo análise de Kairos Research. O padrão de movimento sugere que holder está consolidando posição ou preparando-se para transferência OTC sem impacto imediato de preço. A ação de OGs do Bitcoin — especialmente mineradores com posições antigas — é monitorada de perto como indicador de sentimento e pressão de venda. O fato de não haver venda para exchange alivia pressão de preço, sinalizando confiança continuada de investidores históricos em asset.</div>
+        <div class="news-link"><a href="https://www.coindesk.com/markets/2026/12/09/a-2009-miner-moved-19-300-bitcoin-and-not-a-single-coin-went-to-an-exchange" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#F59E0B;" data-searchable="Sui ativa transações resistentes a quântica A blockchain Sui ativou suporte a assinaturas de transação resistentes a quântica, permitindo que usuários adotem proteção pós-quântica de forma opcional. O Protocol 145 aceita novas assinaturas isoladamente ou no formato multisig existente de Sui, mantendo compatibilidade retroativa. Contas existentes não são migradas automaticamente, dando aos usuários controle sobre timing de upgrade. A ação posiciona Sui como blockchain agregador de alternativas defensivas, oferecendo flexibilidade ante ameaças quânticas futuras. The Defiant" data-title="Sui ativa transações resistentes a quântica" data-share-url="https://thedefiant.io/news/blockchains/sui-activates-quantum-resistant-transaction-signing">
+        <div class="news-meta">
+          <span class="news-date">09 dez 2026</span>
+          <span class="news-time">02:50</span>
+          <span class="news-source">The Defiant</span>
+        </div>
+        <div class="news-title">Sui ativa transações resistentes a quântica</div>
+        <div class="news-summary">A blockchain Sui ativou suporte a assinaturas de transação resistentes a quântica, permitindo que usuários adotem proteção pós-quântica de forma opcional. O Protocol 145 aceita novas assinaturas isoladamente ou no formato multisig existente de Sui, mantendo compatibilidade retroativa. Contas existentes não são migradas automaticamente, dando aos usuários controle sobre timing de upgrade. A ação posiciona Sui como blockchain agregador de alternativas defensivas, oferecendo flexibilidade ante ameaças quânticas futuras.</div>
+        <div class="news-link"><a href="https://thedefiant.io/news/blockchains/sui-activates-quantum-resistant-transaction-signing" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#F59E0B;" data-searchable="A testnet pós-quântica do Ethereum funciona há 18 horas após lançamento A rede de testes pós-quântica do Ethereum foi lançada e continuou operando com sucesso 18 horas após seu início. Desenvolvedores estão testando se a rede consegue lidar com assinaturas de validadores maiores e resistentes à computação quântica sem desacelerar a finalização de blocos. O teste representa um passo importante na preparação do Ethereum para potenciais ameaças futuras de computadores quânticos que poderiam quebrar sistemas criptográficos atuais. O projeto visa garantir que a rede blockchain permaneça segura mesmo diante de tecnologias quânticas avançadas. Cointelegraph.com News" data-title="A testnet pós-quântica do Ethereum funciona há 18 horas após lançamento" data-share-url="https://cointelegraph.com/news/ethereums-post-quantum-testnet-hums-along-for-18-hours-and-counting?utm_source=rss_feed&amp;utm_medium=rss&amp;utm_campaign=rss_partner_inbound">
+        <div class="news-meta">
+          <span class="news-date">09 dez 2026</span>
+          <span class="news-time">02:44</span>
+          <span class="news-source">Cointelegraph.com News</span>
+        </div>
+        <div class="news-title">A testnet pós-quântica do Ethereum funciona há 18 horas após lançamento</div>
+        <div class="news-summary">A rede de testes pós-quântica do Ethereum foi lançada e continuou operando com sucesso 18 horas após seu início. Desenvolvedores estão testando se a rede consegue lidar com assinaturas de validadores maiores e resistentes à computação quântica sem desacelerar a finalização de blocos. O teste representa um passo importante na preparação do Ethereum para potenciais ameaças futuras de computadores quânticos que poderiam quebrar sistemas criptográficos atuais. O projeto visa garantir que a rede blockchain permaneça segura mesmo diante de tecnologias quânticas avançadas.</div>
+        <div class="news-link"><a href="https://cointelegraph.com/news/ethereums-post-quantum-testnet-hums-along-for-18-hours-and-counting?utm_source=rss_feed&amp;utm_medium=rss&amp;utm_campaign=rss_partner_inbound" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#F59E0B;" data-searchable="GameStop esvazia tesouro de bitcoin, vendendo 3.858 BTC a US$ 85.200 por moeda A varejista de videogames liquidou todo seu tesouro de bitcoin durante o trimestre encerrado em 31 de outubro, vendendo aproximadamente 3.858 BTC por US$ 328,7 milhões. A saída completa é reviravolta da estratégia anterior quando GameStop acumulava bitcoin como hedge contra inflação global. A decisão de CEO Ryan Cohen de liquidar sinaliza que perspectiva de empresa sobre bitcoin mudou ou que capital era necessário para operações. O movimento ilustra volatilidade de sentimento de corporates em relação a cripto e reduz pressão de demanda institucional. The Block" data-title="GameStop esvazia tesouro de bitcoin, vendendo 3.858 BTC a US$ 85.200 por moeda" data-share-url="https://www.theblock.co/news/business/2026-12-08-gamestop-exits-bitcoin-treasury-452545">
+        <div class="news-meta">
+          <span class="news-date">09 dez 2026</span>
+          <span class="news-time">01:14</span>
+          <span class="news-source">The Block</span>
+        </div>
+        <div class="news-title">GameStop esvazia tesouro de bitcoin, vendendo 3.858 BTC a US$ 85.200 por moeda</div>
+        <div class="news-summary">A varejista de videogames liquidou todo seu tesouro de bitcoin durante o trimestre encerrado em 31 de outubro, vendendo aproximadamente 3.858 BTC por US$ 328,7 milhões. A saída completa é reviravolta da estratégia anterior quando GameStop acumulava bitcoin como hedge contra inflação global. A decisão de CEO Ryan Cohen de liquidar sinaliza que perspectiva de empresa sobre bitcoin mudou ou que capital era necessário para operações. O movimento ilustra volatilidade de sentimento de corporates em relação a cripto e reduz pressão de demanda institucional.</div>
+        <div class="news-link"><a href="https://www.theblock.co/news/business/2026-12-08-gamestop-exits-bitcoin-treasury-452545" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+  </div>
+<div class="search-empty" id="searchEmpty">Nenhuma notícia encontrada</div>
+<div class="footer">
+  Daily Briefing &nbsp;·&nbsp; <a href="https://x.com/renatadoro1" target="_blank">@renatadoro1</a>
+  &nbsp;·&nbsp; <a href="https://cripto-educacional.pages.dev" target="_blank">Cripto Educacional</a>
+  &nbsp;·&nbsp; © 2026
+</div>
+<div class="nl-overlay" id="nlOverlay">
+  <div class="nl-modal-box">
+    <button class="nl-modal-close" onclick="toggleNewsletter()">✕</button>
+    <div class="nl-title">Receba o Daily Briefing</div>
+    <div class="nl-sub">Todo dia no seu email. Gratuito.</div>
+    <form class="nl-form" action="https://formspree.io/f/mqejkokq" method="POST" onsubmit="return nlSubmit(this)">
+      <input class="nl-input" type="email" name="email" placeholder="seu@email.com" required>
+      <button class="nl-btn" type="submit">Inscrever</button>
+    </form>
+  </div>
+</div>
+<div class="fab-group">
+  <button class="fab" id="fabNewsletter" onclick="toggleNewsletter()" title="Receber por email">✉</button>
+  <button class="fab" id="fabSearch" onclick="toggleSearch()">🔍</button>
+  <button class="fab" onclick="window.scrollBy({top:window.innerHeight*0.85,behavior:'smooth'})">↓</button>
+</div>
+<script>
+  // Rede neural animada no fundo
+  (function() {
+    const canvas = document.getElementById('neural-bg');
+    const ctx = canvas.getContext('2d');
+    function draw() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const W = canvas.width, H = canvas.height;
+      const nodes = [];
+      for (let i = 0; i < 35; i++) nodes.push({ x: Math.random() * W, y: Math.random() * H });
+      ctx.clearRect(0, 0, W, H);
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const dx = nodes[i].x - nodes[j].x, dy = nodes[i].y - nodes[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 180) {
+            ctx.strokeStyle = 'rgba(0,196,180,' + (0.07 * (1 - dist / 180)) + ')';
+            ctx.lineWidth = 0.5;
+            ctx.beginPath(); ctx.moveTo(nodes[i].x, nodes[i].y); ctx.lineTo(nodes[j].x, nodes[j].y); ctx.stroke();
+          }
+        }
+      }
+      nodes.forEach(function(n) {
+        ctx.fillStyle = 'rgba(0,196,180,0.15)';
+        ctx.beginPath(); ctx.arc(n.x, n.y, 1.5, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+    draw(); window.addEventListener('resize', draw);
+  })();
+
+  // Formata labels do dropdown de datas
+  (function() {
+    const months = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+    const sel = document.getElementById('date-select');
+    if (!sel) return;
+    Array.from(sel.options).forEach(function(opt) {
+      const parts = opt.value.split('-');
+      if (parts.length === 3) opt.textContent = parseInt(parts[2]) + ' ' + months[parseInt(parts[1]) - 1] + ' ' + parts[0];
+    });
+  })();
+
+  function goToDate(slug) { if (slug) window.location.href = '../' + slug + '/'; }
+
+  // Botão "Hoje" — aparece apenas quando não estamos na página de hoje
+  (function() {
+    function todayBRT() {
+      const d = new Date(Date.now() - 3 * 60 * 60 * 1000);
+      return d.getUTCFullYear() + '-' + String(d.getUTCMonth()+1).padStart(2,'0') + '-' + String(d.getUTCDate()).padStart(2,'0');
+    }
+    const today = todayBRT();
+    const parts = window.location.pathname.split('/').filter(Boolean);
+    const current = parts[parts.length - 1] || '';
+    const btn = document.getElementById('btnHoje');
+    if (btn && current !== today) {
+      btn.href = '/' + today + '/';
+      btn.style.display = 'inline-flex';
+    }
+  })();
+
+  // Share buttons
+  document.querySelectorAll('.news-item').forEach(function(item) {
+    const title = item.dataset.title || item.querySelector('.news-title')?.textContent || '';
+    const url = item.dataset.shareUrl || window.location.href;
+    const wa = item.querySelector('.share-wa');
+    const x = item.querySelector('.share-x');
+    if (wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent(title + '\n' + url);
+    if (x) x.href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(title) + '&url=' + encodeURIComponent(url) + '&via=renatadoro1';
+  });
+
+  // Fio condutor do dia
+  function toggleThread() {
+    const section = document.getElementById('thread-section');
+    const btn = document.querySelector('.topic-pill[data-topic="thread"]');
+    if (!section) return;
+    const isOpen = section.style.display !== 'none';
+    section.style.display = isOpen ? 'none' : 'block';
+    btn.classList.toggle('active', !isOpen);
+  }
+
+  // Filtro por nicho
+  function filterTopic(topic) {
+    const sections = document.querySelectorAll('.section');
+    const pills = document.querySelectorAll('.topic-pill[data-topic]');
+    pills.forEach(function(p) { p.classList.remove('active'); });
+    document.querySelector('.topic-pill[data-topic="' + topic + '"]').classList.add('active');
+    sections.forEach(function(s) {
+      s.style.display = (topic === 'all' || s.id === topic) ? '' : 'none';
+    });
+  }
+
+  // Accordion das notícias
+  function toggleItem(item) {
+    const isOpen = item.classList.contains('open');
+    item.classList.toggle('open', !isOpen);
+  }
+
+  // Busca
+  function toggleSearch() {
+    const bar = document.getElementById('searchBar');
+    const btn = document.getElementById('fabSearch');
+    const open = bar.classList.toggle('open');
+    btn.classList.toggle('active', open);
+    if (open) document.getElementById('searchInput').focus();
+    else { filterNews(''); document.getElementById('searchInput').value = ''; }
+  }
+  function filterNews(q) {
+    const term = q.toLowerCase().trim();
+    const items = document.querySelectorAll('.news-item');
+    const sections = document.querySelectorAll('.section');
+    let any = false;
+    items.forEach(function(item) {
+      const match = !term || (item.dataset.searchable||'').toLowerCase().includes(term);
+      item.classList.toggle('hidden', !match);
+      if (match) any = true;
+    });
+    sections.forEach(function(s) {
+      const vis = s.querySelectorAll('.news-item:not(.hidden)').length > 0;
+      s.style.display = (!term || vis) ? '' : 'none';
+    });
+    document.getElementById('searchEmpty').style.display = (term && !any) ? 'block' : 'none';
+  }
+
+  // Ticker de preços
+  async function updateTicker() {
+    try {
+      const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd,brl');
+      const data = await res.json();
+      const btcUsd = data?.bitcoin?.usd;
+      const btcBrl = data?.bitcoin?.brl;
+      const ethUsd = data?.ethereum?.usd;
+      if (btcUsd) { const el = document.getElementById('btc-usd'); el.textContent = '$' + btcUsd.toLocaleString('en-US'); el.classList.remove('ticker-loading'); }
+      if (btcBrl) { const el = document.getElementById('btc-brl'); el.textContent = 'R$ ' + btcBrl.toLocaleString('pt-BR'); el.classList.remove('ticker-loading'); }
+      if (ethUsd) { const el = document.getElementById('eth-usd'); el.textContent = '$' + ethUsd.toLocaleString('en-US'); el.classList.remove('ticker-loading'); }
+    } catch(e) {}
+    try {
+      const res2 = await fetch('https://api.alternative.me/fng/');
+      const data2 = await res2.json();
+      const val = data2?.data?.[0];
+      if (val) {
+        const el = document.getElementById('fng');
+        el.textContent = val.value + ' — ' + val.value_classification;
+        el.classList.remove('ticker-loading');
+        const v = parseInt(val.value);
+        if (v >= 55) el.classList.add('up');
+        else if (v <= 40) el.classList.add('down');
+      }
+    } catch(e) {}
+  }
+  updateTicker();
+  setInterval(updateTicker, 5 * 60 * 1000);
+
+  function toggleNewsletter() {
+    const overlay = document.getElementById('nlOverlay');
+    const btn = document.getElementById('fabNewsletter');
+    const isOpen = overlay.classList.contains('open');
+    overlay.classList.toggle('open', !isOpen);
+    btn.classList.toggle('active', !isOpen);
+  }
+
+  function nlSubmit(form) {
+    var btn = form.querySelector('.nl-btn');
+    if (btn) { btn.textContent = 'Enviando...'; btn.disabled = true; }
+    return true;
+  }
+</script>
+</body>
+</html>
