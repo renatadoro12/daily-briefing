@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Briefing — Renata Doro IA &amp; Tech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0F172A; color: #F8FAFC; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; min-height: 100vh; }
+
+  #neural-bg { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+
+  .hero, .ticker-bar, .thread-section, .pagination, .topics-nav, .search-bar,
+  .section, .newsletter-section, .search-empty, .footer, .fab-group { position: relative; z-index: 1; }
+
+  /* HERO */
+  .hero { padding: 32px 24px 24px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .hero-title { font-size: 24px; font-weight: 800; color: #F8FAFC; letter-spacing: -0.5px; line-height: 1.2; font-family: 'Space Grotesk', sans-serif; }
+  .hero-title span { background: linear-gradient(135deg, #00C4B4, #7C3AED); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .hero-brand { font-size: 13px; color: #94A3B8; margin-top: 6px; font-weight: 500; }
+  .hero-date { font-size: 10px; color: #475569; margin-top: 5px; letter-spacing: 3px; text-transform: uppercase; }
+
+  /* TICKER */
+  .ticker-bar { display: flex; justify-content: center; flex-wrap: wrap; background: #0B1120; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .ticker-item { display: flex; align-items: center; gap: 8px; padding: 10px 20px; border-right: 1px solid rgba(255,255,255,0.05); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .ticker-item:last-child { border-right: none; }
+  .ticker-label { color: #475569; text-transform: uppercase; letter-spacing: 1px; font-size: 10px; }
+  .ticker-value { color: #F8FAFC; }
+  .ticker-value.up { color: #84CC16; }
+  .ticker-value.down { color: #EF4444; }
+  .ticker-fng { font-weight: 700; }
+  .ticker-loading { color: #334155; }
+
+  /* THREAD */
+  .thread-section { padding: 20px 24px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .thread-inner { max-width: 760px; margin: 0 auto; background: rgba(0,196,180,0.06); border: 1px solid rgba(0,196,180,0.2); border-left: 3px solid #00C4B4; border-radius: 0 8px 8px 0; padding: 16px 20px; }
+  .thread-label { font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #00C4B4; margin-bottom: 8px; }
+  .thread-text { font-size: 14px; color: #94A3B8; line-height: 1.75; }
+
+  /* PAGINATION */
+  .pagination { display: flex; justify-content: center; align-items: center; gap: 12px; padding: 12px 24px; border-bottom: 1px solid rgba(255,255,255,0.05); background: #0F172A; flex-wrap: wrap; }
+  .page-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 8px; font-size: 11px; font-weight: 600; letter-spacing: 1px; text-decoration: none; border: 1px solid rgba(255,255,255,0.08); color: #94A3B8; transition: .2s; text-transform: uppercase; }
+  .page-btn:hover { border-color: #00C4B4; color: #00C4B4; }
+  .page-btn.disabled { opacity: 0.2; pointer-events: none; }
+  .date-select { background: #1E2937; border: 1px solid rgba(255,255,255,0.08); color: #94A3B8; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 600; padding: 6px 10px; border-radius: 8px; cursor: pointer; outline: none; transition: .2s; }
+  .date-select:hover, .date-select:focus { border-color: #00C4B4; color: #F8FAFC; }
+
+  /* TOPICS NAV */
+  .topics-nav { display: flex; gap: 8px; justify-content: center; padding: 12px 24px; flex-wrap: wrap; border-bottom: 1px solid rgba(255,255,255,0.05); background: #0F172A; position: sticky; top: 0; z-index: 100; }
+  .topic-pill { padding: 5px 14px; border-radius: 100px; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; border: 1px solid; text-decoration: none; transition: all 0.15s; cursor: pointer; background: none; }
+  .topic-pill:hover { opacity: 0.8; transform: translateY(-1px); }
+  .topic-pill.active { opacity: 1; transform: translateY(-1px); box-shadow: 0 0 12px rgba(0,0,0,0.3); }
+
+  /* SEARCH */
+  .search-bar { display: none; padding: 10px 24px; background: #0F172A; border-bottom: 1px solid rgba(255,255,255,0.05); position: sticky; top: 49px; z-index: 99; }
+  .search-bar.open { display: block; }
+  .search-input { width: 100%; max-width: 600px; display: block; margin: 0 auto; background: #1E2937; border: 1px solid rgba(0,196,180,0.2); color: #F8FAFC; padding: 9px 16px; border-radius: 8px; font-size: 13px; font-family: 'Inter', sans-serif; outline: none; transition: .2s; }
+  .search-input:focus { border-color: #00C4B4; }
+  .search-input::placeholder { color: #475569; }
+
+  /* SECTIONS */
+  .section { border-bottom: 1px solid rgba(255,255,255,0.04); padding: 40px 24px; max-width: 760px; margin: 0 auto; }
+  .section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .section-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .section-title { font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; }
+
+  /* NEWS ITEMS */
+  .news-item { padding: 18px 0 18px 14px; border-bottom: 1px solid rgba(255,255,255,0.04); border-left: 3px solid #00C4B4; transition: background 0.15s; }
+  .news-item:last-child { border-bottom: none; }
+  .news-item.hidden { display: none; }
+  .news-item:hover { background: rgba(255,255,255,0.01); border-radius: 0 4px 4px 0; }
+  .news-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .news-date { font-size: 10px; color: #475569; font-weight: 600; background: #1E2937; padding: 2px 7px; border-radius: 4px; }
+  .news-time { font-size: 10px; color: #475569; font-weight: 700; background: #1E2937; padding: 2px 7px; border-radius: 4px; }
+  .news-source { font-size: 10px; color: #475569; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 600; }
+  .news-title { font-size: 15px; font-weight: 700; color: #CBD5E1; line-height: 1.45; margin-bottom: 10px; font-family: 'Space Grotesk', sans-serif; }
+  .news-summary { font-size: 13px; color: #94A3B8; line-height: 1.75; margin-bottom: 12px; }
+  .news-link { margin-bottom: 10px; }
+  .news-link a { font-size: 12px; color: #475569; text-decoration: none; }
+  .news-link a:hover { color: #00C4B4; }
+
+  /* SHARE BUTTONS */
+  .share-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .share-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 600; letter-spacing: 0.5px; text-decoration: none; padding: 4px 10px; border-radius: 6px; border: 1px solid; transition: .15s; font-family: 'Inter', sans-serif; }
+  .share-wa { color: #25D366; border-color: rgba(37,211,102,0.25); background: rgba(37,211,102,0.06); }
+  .share-wa:hover { background: rgba(37,211,102,0.12); }
+  .share-x { color: #94A3B8; border-color: rgba(255,255,255,0.1); background: rgba(255,255,255,0.04); }
+  .share-x:hover { border-color: rgba(255,255,255,0.2); color: #F8FAFC; }
+
+  /* NEWSLETTER MODAL */
+  .nl-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 300; align-items: flex-end; justify-content: flex-end; padding: 90px 24px; }
+  .nl-overlay.open { display: flex; }
+  .nl-modal-box { background: #1E2937; border: 1px solid rgba(0,196,180,0.2); border-radius: 12px; padding: 20px; width: 280px; box-shadow: 0 0 40px rgba(0,196,180,0.1); }
+  .nl-modal-close { float: right; background: none; border: none; color: #475569; font-size: 14px; cursor: pointer; padding: 0; line-height: 1; }
+  .nl-modal-close:hover { color: #94A3B8; }
+  .nl-title { font-size: 14px; font-weight: 700; color: #F8FAFC; font-family: 'Space Grotesk', sans-serif; margin-bottom: 4px; }
+  .nl-sub { font-size: 11px; color: #94A3B8; margin-bottom: 14px; }
+  .nl-form { display: flex; flex-direction: column; gap: 8px; }
+  .nl-input { background: #0F172A; border: 1px solid rgba(255,255,255,0.1); color: #F8FAFC; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-family: 'Inter', sans-serif; outline: none; transition: .2s; }
+  .nl-input:focus { border-color: #00C4B4; }
+  .nl-input::placeholder { color: #475569; }
+  .nl-btn { background: linear-gradient(135deg, #00C4B4, #7C3AED); color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif; transition: opacity .15s; }
+  .nl-btn:hover { opacity: 0.9; }
+
+  /* SEARCH EMPTY */
+  .search-empty { display: none; text-align: center; padding: 60px 24px; color: #475569; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; }
+
+  /* FOOTER */
+  .footer { text-align: center; padding: 32px 24px; color: #334155; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; border-top: 1px solid rgba(255,255,255,0.04); }
+  .footer a { color: #475569; text-decoration: none; }
+  .footer a:hover { color: #00C4B4; }
+
+  /* FAB */
+  .fab-group { position: fixed; bottom: 28px; right: 24px; display: flex; flex-direction: column; gap: 10px; z-index: 200; }
+  .fab { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.08); background: #1E2937; color: #94A3B8; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: .2s; }
+  .fab:hover { border-color: #00C4B4; color: #00C4B4; }
+  .fab.active { border-color: #00C4B4; color: #00C4B4; background: rgba(0,196,180,0.1); }
+
+  /* MOBILE */
+  @media (max-width: 600px) {
+    .hero-title { font-size: 20px; }
+    .ticker-bar { display: grid; grid-template-columns: 1fr 1fr; }
+    .ticker-item { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.05); padding: 8px 12px; }
+    .section { padding: 28px 16px; }
+    .news-item { padding-left: 12px; }
+    .news-title { font-size: 14px; }
+    .news-summary { font-size: 12px; }
+    .topics-nav { overflow-x: auto; flex-wrap: nowrap; justify-content: flex-start; padding: 10px 16px; }
+    .nl-input { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<canvas id="neural-bg"></canvas>
+
+<div class="hero">
+  <div class="hero-title">Daily Briefing</div>
+  <div class="hero-brand">Renata Doro IA &amp; Cripto</div>
+  <div class="hero-date">2 DE JANEIRO DE 2027</div>
+</div>
+
+<div class="ticker-bar">
+  <div class="ticker-item">
+    <span class="ticker-label">BTC/USD</span>
+    <span class="ticker-value ticker-loading" id="btc-usd">—</span>
+  </div>
+  <div class="ticker-item">
+    <span class="ticker-label">BTC/BRL</span>
+    <span class="ticker-value ticker-loading" id="btc-brl">—</span>
+  </div>
+  <div class="ticker-item">
+    <span class="ticker-label">ETH/USD</span>
+    <span class="ticker-value ticker-loading" id="eth-usd">—</span>
+  </div>
+  <div class="ticker-item">
+    <span class="ticker-label">Fear &amp; Greed</span>
+    <span class="ticker-value ticker-fng ticker-loading" id="fng">—</span>
+  </div>
+</div>
+
+
+<div class="thread-section" id="thread-section" style="display:none;">
+  <div class="thread-inner">
+    <div class="thread-label">Fio Condutor do Dia</div>
+    <div class="thread-text">O primeiro dia de 2027 marca uma encruzilhada crítica para mercados e geopolítica: enquanto Trump escalona conflito militar no Irã com novos ataques aéreos, Bitcoin despenca para US$ 47 mil e mercados globais enfrentam incerteza. No Brasil, novas regras fiscais e de crédito entram em vigor, refletindo esforços do governo para conter inflação e endividamento, enquanto o setor privado navega entre reformas estruturais urgentes e um cenário macroeconômico desafiador que alimenta pessimismo entre investidores e consumidores.</div>
+  </div>
+</div>
+
+<div class="pagination">
+  <a class="page-btn" href="../2027-01-01/">← Anterior</a>
+  <select class="date-select" id="date-select" onchange="goToDate(this.value)"><option value="2026-04-12">2026-04-12</option><option value="2026-04-23">2026-04-23</option><option value="2026-04-24">2026-04-24</option><option value="2026-04-25">2026-04-25</option><option value="2026-04-26">2026-04-26</option><option value="2026-04-27">2026-04-27</option><option value="2026-04-28">2026-04-28</option><option value="2026-04-29">2026-04-29</option><option value="2026-04-30">2026-04-30</option><option value="2026-05-01">2026-05-01</option><option value="2026-05-02">2026-05-02</option><option value="2026-05-03">2026-05-03</option><option value="2026-05-04">2026-05-04</option><option value="2026-05-05">2026-05-05</option><option value="2026-05-06">2026-05-06</option><option value="2026-05-07">2026-05-07</option><option value="2026-05-08">2026-05-08</option><option value="2026-05-09">2026-05-09</option><option value="2026-05-10">2026-05-10</option><option value="2026-05-11">2026-05-11</option><option value="2026-05-12">2026-05-12</option><option value="2026-05-13">2026-05-13</option><option value="2026-05-14">2026-05-14</option><option value="2026-05-15">2026-05-15</option><option value="2026-05-16">2026-05-16</option><option value="2026-05-17">2026-05-17</option><option value="2026-05-18">2026-05-18</option><option value="2026-05-19">2026-05-19</option><option value="2026-05-20">2026-05-20</option><option value="2026-05-21">2026-05-21</option><option value="2026-05-22">2026-05-22</option><option value="2026-05-23">2026-05-23</option><option value="2026-05-24">2026-05-24</option><option value="2026-05-25">2026-05-25</option><option value="2026-05-26">2026-05-26</option><option value="2026-05-27">2026-05-27</option><option value="2026-05-28">2026-05-28</option><option value="2026-05-29">2026-05-29</option><option value="2026-05-30">2026-05-30</option><option value="2026-05-31">2026-05-31</option><option value="2026-06-01">2026-06-01</option><option value="2026-06-02">2026-06-02</option><option value="2026-06-03">2026-06-03</option><option value="2026-06-04">2026-06-04</option><option value="2026-06-05">2026-06-05</option><option value="2026-06-06">2026-06-06</option><option value="2026-06-07">2026-06-07</option><option value="2026-06-08">2026-06-08</option><option value="2026-06-09">2026-06-09</option><option value="2026-06-10">2026-06-10</option><option value="2026-06-12">2026-06-12</option><option value="2026-06-13">2026-06-13</option><option value="2026-06-14">2026-06-14</option><option value="2026-06-15">2026-06-15</option><option value="2026-06-16">2026-06-16</option><option value="2026-06-17">2026-06-17</option><option value="2026-06-18">2026-06-18</option><option value="2026-06-19">2026-06-19</option><option value="2026-06-20">2026-06-20</option><option value="2026-06-21">2026-06-21</option><option value="2026-06-22">2026-06-22</option><option value="2026-06-23">2026-06-23</option><option value="2026-06-24">2026-06-24</option><option value="2026-06-25">2026-06-25</option><option value="2026-06-26">2026-06-26</option><option value="2026-06-27">2026-06-27</option><option value="2026-06-28">2026-06-28</option><option value="2026-06-29">2026-06-29</option><option value="2026-06-30">2026-06-30</option><option value="2026-07-01">2026-07-01</option><option value="2026-07-02">2026-07-02</option><option value="2026-07-03">2026-07-03</option><option value="2026-07-04">2026-07-04</option><option value="2026-07-05">2026-07-05</option><option value="2026-07-06">2026-07-06</option><option value="2026-07-09">2026-07-09</option><option value="2026-07-10">2026-07-10</option><option value="2026-07-11">2026-07-11</option><option value="2026-07-12">2026-07-12</option><option value="2026-07-13">2026-07-13</option><option value="2026-07-14">2026-07-14</option><option value="2026-07-15">2026-07-15</option><option value="2026-07-16">2026-07-16</option><option value="2026-07-17">2026-07-17</option><option value="2026-07-18">2026-07-18</option><option value="2026-07-19">2026-07-19</option><option value="2026-07-20">2026-07-20</option><option value="2026-07-21">2026-07-21</option><option value="2026-07-22">2026-07-22</option><option value="2026-07-23">2026-07-23</option><option value="2026-07-24">2026-07-24</option><option value="2026-07-25">2026-07-25</option><option value="2026-07-26">2026-07-26</option><option value="2026-07-27">2026-07-27</option><option value="2026-07-28">2026-07-28</option><option value="2026-07-30">2026-07-30</option><option value="2026-07-31">2026-07-31</option><option value="2026-08-02">2026-08-02</option><option value="2026-08-03">2026-08-03</option><option value="2026-08-04">2026-08-04</option><option value="2026-08-05">2026-08-05</option><option value="2026-08-06">2026-08-06</option><option value="2026-08-07">2026-08-07</option><option value="2026-08-08">2026-08-08</option><option value="2026-08-09">2026-08-09</option><option value="2026-08-10">2026-08-10</option><option value="2026-08-11">2026-08-11</option><option value="2026-08-12">2026-08-12</option><option value="2026-08-13">2026-08-13</option><option value="2026-08-14">2026-08-14</option><option value="2026-08-15">2026-08-15</option><option value="2026-08-16">2026-08-16</option><option value="2026-08-17">2026-08-17</option><option value="2026-08-18">2026-08-18</option><option value="2026-08-19">2026-08-19</option><option value="2026-08-20">2026-08-20</option><option value="2026-08-21">2026-08-21</option><option value="2026-08-22">2026-08-22</option><option value="2026-08-23">2026-08-23</option><option value="2026-08-24">2026-08-24</option><option value="2026-08-25">2026-08-25</option><option value="2026-08-27">2026-08-27</option><option value="2026-08-28">2026-08-28</option><option value="2026-08-29">2026-08-29</option><option value="2026-08-30">2026-08-30</option><option value="2026-08-31">2026-08-31</option><option value="2026-09-01">2026-09-01</option><option value="2026-09-02">2026-09-02</option><option value="2026-09-03">2026-09-03</option><option value="2026-09-04">2026-09-04</option><option value="2026-09-05">2026-09-05</option><option value="2026-09-06">2026-09-06</option><option value="2026-09-07">2026-09-07</option><option value="2026-09-08">2026-09-08</option><option value="2026-09-09">2026-09-09</option><option value="2026-09-10">2026-09-10</option><option value="2026-09-11">2026-09-11</option><option value="2026-09-12">2026-09-12</option><option value="2026-09-13">2026-09-13</option><option value="2026-09-14">2026-09-14</option><option value="2026-09-15">2026-09-15</option><option value="2026-09-16">2026-09-16</option><option value="2026-09-17">2026-09-17</option><option value="2026-09-18">2026-09-18</option><option value="2026-09-19">2026-09-19</option><option value="2026-09-20">2026-09-20</option><option value="2026-09-21">2026-09-21</option><option value="2026-09-22">2026-09-22</option><option value="2026-09-23">2026-09-23</option><option value="2026-09-24">2026-09-24</option><option value="2026-09-25">2026-09-25</option><option value="2026-09-26">2026-09-26</option><option value="2026-09-27">2026-09-27</option><option value="2026-09-28">2026-09-28</option><option value="2026-09-29">2026-09-29</option><option value="2026-09-30">2026-09-30</option><option value="2026-10-01">2026-10-01</option><option value="2026-10-02">2026-10-02</option><option value="2026-10-03">2026-10-03</option><option value="2026-10-04">2026-10-04</option><option value="2026-10-05">2026-10-05</option><option value="2026-10-06">2026-10-06</option><option value="2026-10-07">2026-10-07</option><option value="2026-10-08">2026-10-08</option><option value="2026-10-09">2026-10-09</option><option value="2026-10-10">2026-10-10</option><option value="2026-10-11">2026-10-11</option><option value="2026-10-13">2026-10-13</option><option value="2026-10-14">2026-10-14</option><option value="2026-10-15">2026-10-15</option><option value="2026-10-16">2026-10-16</option><option value="2026-10-17">2026-10-17</option><option value="2026-10-18">2026-10-18</option><option value="2026-10-19">2026-10-19</option><option value="2026-10-20">2026-10-20</option><option value="2026-10-21">2026-10-21</option><option value="2026-10-22">2026-10-22</option><option value="2026-10-23">2026-10-23</option><option value="2026-10-24">2026-10-24</option><option value="2026-10-25">2026-10-25</option><option value="2026-10-26">2026-10-26</option><option value="2026-10-27">2026-10-27</option><option value="2026-10-28">2026-10-28</option><option value="2026-10-29">2026-10-29</option><option value="2026-10-30">2026-10-30</option><option value="2026-10-31">2026-10-31</option><option value="2026-11-01">2026-11-01</option><option value="2026-11-03">2026-11-03</option><option value="2026-11-05">2026-11-05</option><option value="2026-11-06">2026-11-06</option><option value="2026-11-07">2026-11-07</option><option value="2026-11-08">2026-11-08</option><option value="2026-11-10">2026-11-10</option><option value="2026-11-12">2026-11-12</option><option value="2026-11-13">2026-11-13</option><option value="2026-11-14">2026-11-14</option><option value="2026-11-15">2026-11-15</option><option value="2026-11-17">2026-11-17</option><option value="2026-11-18">2026-11-18</option><option value="2026-11-19">2026-11-19</option><option value="2026-11-20">2026-11-20</option><option value="2026-11-21">2026-11-21</option><option value="2026-11-23">2026-11-23</option><option value="2026-11-24">2026-11-24</option><option value="2026-11-25">2026-11-25</option><option value="2026-11-26">2026-11-26</option><option value="2026-11-27">2026-11-27</option><option value="2026-11-28">2026-11-28</option><option value="2026-11-29">2026-11-29</option><option value="2026-11-30">2026-11-30</option><option value="2026-12-08">2026-12-08</option><option value="2026-12-09">2026-12-09</option><option value="2026-12-10">2026-12-10</option><option value="2026-12-11">2026-12-11</option><option value="2026-12-12">2026-12-12</option><option value="2026-12-13">2026-12-13</option><option value="2026-12-14">2026-12-14</option><option value="2026-12-15">2026-12-15</option><option value="2026-12-16">2026-12-16</option><option value="2026-12-17">2026-12-17</option><option value="2026-12-18">2026-12-18</option><option value="2026-12-19">2026-12-19</option><option value="2026-12-20">2026-12-20</option><option value="2026-12-22">2026-12-22</option><option value="2026-12-23">2026-12-23</option><option value="2026-12-24">2026-12-24</option><option value="2026-12-25">2026-12-25</option><option value="2026-12-26">2026-12-26</option><option value="2026-12-27">2026-12-27</option><option value="2026-12-29">2026-12-29</option><option value="2026-12-30">2026-12-30</option><option value="2026-12-31">2026-12-31</option><option value="2027-01-01">2027-01-01</option><option value="2027-01-02" selected>2027-01-02</option></select>
+  <span class="page-btn disabled">Próximo →</span>
+  <a id="btnHoje" class="page-btn" style="display:none;" href="#">Hoje</a>
+</div>
+<div class="topics-nav">
+  <button class="topic-pill active" data-topic="all" onclick="filterTopic('all')" style="color:#00C4B4;border-color:rgba(0,196,180,0.4);background:rgba(0,196,180,0.15);">Todos</button>
+    <button class="topic-pill" data-topic="economia" onclick="filterTopic('economia')" style="color:#10B981;border-color:#10B98140;background:#10B98115;">📊 Economia</button>
+    <button class="topic-pill" data-topic="financas" onclick="filterTopic('financas')" style="color:#3B82F6;border-color:#3B82F640;background:#3B82F615;">💰 Finanças</button>
+    <button class="topic-pill" data-topic="geopolitica" onclick="filterTopic('geopolitica')" style="color:#7C3AED;border-color:#7C3AED40;background:#7C3AED15;">🌍 Geopolítica</button>
+    <button class="topic-pill" data-topic="ia" onclick="filterTopic('ia')" style="color:#00C4B4;border-color:#00C4B440;background:#00C4B415;">🤖 Inteligência Artificial</button>
+    <button class="topic-pill" data-topic="crypto" onclick="filterTopic('crypto')" style="color:#F59E0B;border-color:#F59E0B40;background:#F59E0B15;">₿ Criptomoedas</button>
+    <button class="topic-pill" data-topic="thread" onclick="toggleThread()" style="color:#00C4B4;border-color:rgba(0,196,180,0.4);background:rgba(0,196,180,0.08);">✦ Fio do Dia</button>
+  <button class="topic-pill" onclick="toggleSearch()" style="color:#475569;border-color:rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);">🔍 Buscar</button>
+</div>
+<div class="search-bar" id="searchBar">
+  <input class="search-input" id="searchInput" type="text" placeholder="Buscar notícias..." oninput="filterNews(this.value)">
+</div>
+
+  <div class="section" id="economia">
+    <div class="section-header">
+      <div class="section-dot" style="background:#10B981;box-shadow:0 0 10px #10B98180;"></div>
+      <div class="section-title" style="color:#10B981;">📊 Economia</div>
+    </div>
+    
+      <div class="news-item" style="border-left-color:#10B981;" data-searchable="Cinco tendências que moldam a economia brasileira em 2027 Análise aponta juro alto, inflação acima da meta e crédito caro como principais desafios esperados para a economia brasileira em 2027, conforme projeções do mercado financeiro. As tendências sugerem pressão contínua sobre o poder de compra das famílias e maior dificuldade de financiamento para empresas. O cenário macroeconômico desafiador coloca em foco a necessidade de reformas estruturais e ajustes nas políticas monetária e fiscal. Gazeta do Povo" data-title="Cinco tendências que moldam a economia brasileira em 2027" data-share-url="https://www.gazetadopovo.com.br/economia/economia-brasileira-2027-cinco-tendencias/">
+        <div class="news-meta">
+          <span class="news-date">02 jan 2027</span>
+          <span class="news-time">21:37</span>
+          <span class="news-source">Gazeta do Povo</span>
+        </div>
+        <div class="news-title">Cinco tendências que moldam a economia brasileira em 2027</div>
+        <div class="news-summary">Análise aponta juro alto, inflação acima da meta e crédito caro como principais desafios esperados para a economia brasileira em 2027, conforme projeções do mercado financeiro. As tendências sugerem pressão contínua sobre o poder de compra das famílias e maior dificuldade de financiamento para empresas. O cenário macroeconômico desafiador coloca em foco a necessidade de reformas estruturais e ajustes nas políticas monetária e fiscal.</div>
+        <div class="news-link"><a href="https://www.gazetadopovo.com.br/economia/economia-brasileira-2027-cinco-tendencias/" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#10B981;" data-searchable="Petrobras reduz preço do querosene de aviação em 20,9% em janeiro A Petrobras iniciou 2027 reduzindo o preço do querosene de aviação em 20,9%, equivalente a R$ 1,41 por litro para distribuidoras. A queda segue movimento após forte alta em 2026, refletindo volatilidade dos preços internacionais de combustíveis. A redução tem impacto positivo no setor aéreo e na estrutura de custos das companhias aéreas brasileiras, potencialmente beneficiando consumidores no médio prazo. Veja Economia" data-title="Petrobras reduz preço do querosene de aviação em 20,9% em janeiro" data-share-url="https://veja.abril.com.br/economia/petrobras-reduz-preco-do-querosene-de-aviacao-em-209-em-janeiro/">
+        <div class="news-meta">
+          <span class="news-date">02 jan 2027</span>
+          <span class="news-time">19:56</span>
+          <span class="news-source">Veja Economia</span>
+        </div>
+        <div class="news-title">Petrobras reduz preço do querosene de aviação em 20,9% em janeiro</div>
+        <div class="news-summary">A Petrobras iniciou 2027 reduzindo o preço do querosene de aviação em 20,9%, equivalente a R$ 1,41 por litro para distribuidoras. A queda segue movimento após forte alta em 2026, refletindo volatilidade dos preços internacionais de combustíveis. A redução tem impacto positivo no setor aéreo e na estrutura de custos das companhias aéreas brasileiras, potencialmente beneficiando consumidores no médio prazo.</div>
+        <div class="news-link"><a href="https://veja.abril.com.br/economia/petrobras-reduz-preco-do-querosene-de-aviacao-em-209-em-janeiro/" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#10B981;" data-searchable="Avaliação de ministérios aprova oferta de 29 blocos marítimos de petróleo no Nordeste Ministérios de Minas e Energia e do Meio Ambiente aprovaram em conjunto a oferta de 29 blocos marítimos de petróleo na região Nordeste. A avaliação ambiental positiva abre caminho para que o governo lance esses blocos no mercado, sinalizando continuidade na exploração de recursos naturais e geração de receitas para os cofres públicos. A decisão representa importante movimento de investimento em infraestrutura energética brasileira num contexto de demanda global por hidrocarbonetos. Valor Econômico" data-title="Avaliação de ministérios aprova oferta de 29 blocos marítimos de petróleo no Nordeste" data-share-url="https://valor.globo.com/brasil/noticia/2027/01/01/avaliacao-de-ministerios-permite-oferta-de-29-blocos-maritimos-de-petroleo-no-nordeste.ghtml">
+        <div class="news-meta">
+          <span class="news-date">02 jan 2027</span>
+          <span class="news-time">16:11</span>
+          <span class="news-source">Valor Econômico</span>
+        </div>
+        <div class="news-title">Avaliação de ministérios aprova oferta de 29 blocos marítimos de petróleo no Nordeste</div>
+        <div class="news-summary">Ministérios de Minas e Energia e do Meio Ambiente aprovaram em conjunto a oferta de 29 blocos marítimos de petróleo na região Nordeste. A avaliação ambiental positiva abre caminho para que o governo lance esses blocos no mercado, sinalizando continuidade na exploração de recursos naturais e geração de receitas para os cofres públicos. A decisão representa importante movimento de investimento em infraestrutura energética brasileira num contexto de demanda global por hidrocarbonetos.</div>
+        <div class="news-link"><a href="https://valor.globo.com/brasil/noticia/2027/01/01/avaliacao-de-ministerios-permite-oferta-de-29-blocos-maritimos-de-petroleo-no-nordeste.ghtml" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#10B981;" data-searchable="Cartões de crédito terão novas regras a partir de janeiro As instituições financeiras terão novas obrigações para acompanhar o uso do crédito rotativo do cartão a partir de 1º de janeiro. A mudança visa aprimorar a proteção ao consumidor e facilitar o monitoramento do endividamento, respondendo ao cenário de juros elevados e preocupações com inadimplência. As novas regras afetam diretamente a vida de milhões de brasileiros e buscam evitar armadilhas de débito rotativo que aumentam custos para o devedor. Agência Brasil" data-title="Cartões de crédito terão novas regras a partir de janeiro" data-share-url="https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/cartoes-de-credito-terao-novas-regras-partir-de-janeiro">
+        <div class="news-meta">
+          <span class="news-date">02 jan 2027</span>
+          <span class="news-time">12:01</span>
+          <span class="news-source">Agência Brasil</span>
+        </div>
+        <div class="news-title">Cartões de crédito terão novas regras a partir de janeiro</div>
+        <div class="news-summary">As instituições financeiras terão novas obrigações para acompanhar o uso do crédito rotativo do cartão a partir de 1º de janeiro. A mudança visa aprimorar a proteção ao consumidor e facilitar o monitoramento do endividamento, respondendo ao cenário de juros elevados e preocupações com inadimplência. As novas regras afetam diretamente a vida de milhões de brasileiros e buscam evitar armadilhas de débito rotativo que aumentam custos para o devedor.</div>
+        <div class="news-link"><a href="https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/cartoes-de-credito-terao-novas-regras-partir-de-janeiro" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#10B981;" data-searchable="Inflação do Peru ultrapassa todas as previsões após decisão surpresa do banco central A inflação de Lima acelerou além das expectativas em dezembro, atingindo o maior nível desde 2023 e aumentando pressão sobre o Banco Central do Peru. A surpresa inflacionária ocorre após decisão inesperada da autoridade monetária, sinalizando possível desconexão entre expectativas de mercado e dinâmica de preços. O resultado elevatório pode forçar mudanças na trajetória de juros e afeta investidores que apostavam em arrefecimento da inflação latino-americana. Bloomberg Economics" data-title="Inflação do Peru ultrapassa todas as previsões após decisão surpresa do banco central" data-share-url="https://www.bloomberg.com/news/articles/2027-01-01/peru-inflation-exceeds-all-forecasts-after-surprise-rate-hold">
+        <div class="news-meta">
+          <span class="news-date">02 jan 2027</span>
+          <span class="news-time">11:10</span>
+          <span class="news-source">Bloomberg Economics</span>
+        </div>
+        <div class="news-title">Inflação do Peru ultrapassa todas as previsões após decisão surpresa do banco central</div>
+        <div class="news-summary">A inflação de Lima acelerou além das expectativas em dezembro, atingindo o maior nível desde 2023 e aumentando pressão sobre o Banco Central do Peru. A surpresa inflacionária ocorre após decisão inesperada da autoridade monetária, sinalizando possível desconexão entre expectativas de mercado e dinâmica de preços. O resultado elevatório pode forçar mudanças na trajetória de juros e afeta investidores que apostavam em arrefecimento da inflação latino-americana.</div>
+        <div class="news-link"><a href="https://www.bloomberg.com/news/articles/2027-01-01/peru-inflation-exceeds-all-forecasts-after-surprise-rate-hold" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#10B981;" data-searchable="Pacote fiscal: mudanças que começam a valer nesta sexta-feira O ano de 2027 inicia com novas regras para controle das contas públicas federais, parte de três medidas aprovadas pelo Congresso Nacional. As mudanças buscam reforçar o arcabouço fiscal e conter o crescimento dos gastos públicos, respondendo a pressões inflacionárias e preocupações com sustentabilidade das contas do governo. O pacote inclui alterações em benefícios, despesas obrigatórias e limites de gastos que impactarão tanto a administração pública quanto a população. Agência Brasil" data-title="Pacote fiscal: mudanças que começam a valer nesta sexta-feira" data-share-url="https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/pacote-fiscal-veja-mudancas-que-comecam-valer-nesta-sexta-feira">
+        <div class="news-meta">
+          <span class="news-date">02 jan 2027</span>
+          <span class="news-time">09:31</span>
+          <span class="news-source">Agência Brasil</span>
+        </div>
+        <div class="news-title">Pacote fiscal: mudanças que começam a valer nesta sexta-feira</div>
+        <div class="news-summary">O ano de 2027 inicia com novas regras para controle das contas públicas federais, parte de três medidas aprovadas pelo Congresso Nacional. As mudanças buscam reforçar o arcabouço fiscal e conter o crescimento dos gastos públicos, respondendo a pressões inflacionárias e preocupações com sustentabilidade das contas do governo. O pacote inclui alterações em benefícios, despesas obrigatórias e limites de gastos que impactarão tanto a administração pública quanto a população.</div>
+        <div class="news-link"><a href="https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/pacote-fiscal-veja-mudancas-que-comecam-valer-nesta-sexta-feira" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#10B981;" data-searchable="Lagarde inicia 2027 com inflação ainda longe da meta de 2% do BCE A presidente do Banco Central Europeu, Christine Lagarde, enfrenta o desafio de deixar negócios inacabados sobre inflação para seu sucessor no início de 2027. A inflação europeia permanece distante da meta de 2% estabelecida pelo BCE, sinalizando que questões macroeconômicas críticas não foram resolvidas durante seu mandato. Este cenário coloca pressão sobre as futuras decisões de política monetária da instituição na zona do euro. Bloomberg Economics" data-title="Lagarde inicia 2027 com inflação ainda longe da meta de 2% do BCE" data-share-url="https://www.bloomberg.com/news/articles/2027-01-01/lagarde-2027-inflation-european-central-bank-ecb-goal">
+        <div class="news-meta">
+          <span class="news-date">02 jan 2027</span>
+          <span class="news-time">03:00</span>
+          <span class="news-source">Bloomberg Economics</span>
+        </div>
+        <div class="news-title">Lagarde inicia 2027 com inflação ainda longe da meta de 2% do BCE</div>
+        <div class="news-summary">A presidente do Banco Central Europeu, Christine Lagarde, enfrenta o desafio de deixar negócios inacabados sobre inflação para seu sucessor no início de 2027. A inflação europeia permanece distante da meta de 2% estabelecida pelo BCE, sinalizando que questões macroeconômicas críticas não foram resolvidas durante seu mandato. Este cenário coloca pressão sobre as futuras decisões de política monetária da instituição na zona do euro.</div>
+        <div class="news-link"><a href="https://www.bloomberg.com/news/articles/2027-01-01/lagarde-2027-inflation-european-central-bank-ecb-goal" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#10B981;" data-searchable="Crescimento estável ou pouso forçado? O que analistas de Londres e Wall Street preveem para 2027 Analistas de Wall Street e da City de Londres expressam visão moderadamente otimista para 2027, embora alguns alertem sobre riscos de pouso forçado da economia global. Os especialistas apontam incertezas sobre política da Casa Branca e possíveis impactos da IA como fatores que podem desencadear uma recessão dolorosa. O consenso reconhece vulnerabilidades em mercados de títulos, inflação e crescimento desigual entre regiões, criando cenário volátil para investidores. The Guardian" data-title="Crescimento estável ou pouso forçado? O que analistas de Londres e Wall Street preveem para 2027" data-share-url="https://www.theguardian.com/business/2027/jan/01/city-of-london-wall-street-analysts-predictions-2027-markets-global-economy">
+        <div class="news-meta">
+          <span class="news-date">02 jan 2027</span>
+          <span class="news-time">02:00</span>
+          <span class="news-source">The Guardian</span>
+        </div>
+        <div class="news-title">Crescimento estável ou pouso forçado? O que analistas de Londres e Wall Street preveem para 2027</div>
+        <div class="news-summary">Analistas de Wall Street e da City de Londres expressam visão moderadamente otimista para 2027, embora alguns alertem sobre riscos de pouso forçado da economia global. Os especialistas apontam incertezas sobre política da Casa Branca e possíveis impactos da IA como fatores que podem desencadear uma recessão dolorosa. O consenso reconhece vulnerabilidades em mercados de títulos, inflação e crescimento desigual entre regiões, criando cenário volátil para investidores.</div>
+        <div class="news-link"><a href="https://www.theguardian.com/business/2027/jan/01/city-of-london-wall-street-analysts-predictions-2027-markets-global-economy" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+  </div>
+
+  <div class="section" id="financas">
+    <div class="section-header">
+      <div class="section-dot" style="background:#3B82F6;box-shadow:0 0 10px #3B82F680;"></div>
+      <div class="section-title" style="color:#3B82F6;">💰 Finanças</div>
+    </div>
+    
+      <div class="news-item" style="border-left-color:#3B82F6;" data-searchable="Petróleo salta em negociação offshore, bitcoin cai com novos ataques dos EUA e Israel no Irã Os preços do petróleo bruto subiram nas plataformas offshore como Hyperliquid em resposta aos novos ataques aéreos e com drones dos EUA e Israel contra o Irã no dia 1º de janeiro. Embora os mercados americanos estivessem fechados pelo feriado de Ano Novo, as operações offshore registraram movimentação significativa. A escalada do conflito no Oriente Médio impactou diretamente os ativos, elevando as expectativas sobre oferta de energia enquanto o bitcoin enfrentou queda simultânea. MarketWatch.com - Top Stories" data-title="Petróleo salta em negociação offshore, bitcoin cai com novos ataques dos EUA e Israel no Irã" data-share-url="https://www.marketwatch.com/story/oil-prices-climb-bitcoin-slides-as-u-s-and-israel-launch-new-strikes-on-iran-21184e67?mod=mw_rss_topstories">
+        <div class="news-meta">
+          <span class="news-date">02 jan 2027</span>
+          <span class="news-time">23:26</span>
+          <span class="news-source">MarketWatch.com - Top Stories</span>
+        </div>
+        <div class="news-title">Petróleo salta em negociação offshore, bitcoin cai com novos ataques dos EUA e Israel no Irã</div>
+        <div class="news-summary">Os preços do petróleo bruto subiram nas plataformas offshore como Hyperliquid em resposta aos novos ataques aéreos e com drones dos EUA e Israel contra o Irã no dia 1º de janeiro. Embora os mercados americanos estivessem fechados pelo feriado de Ano Novo, as operações offshore registraram movimentação significativa. A escalada do conflito no Oriente Médio impactou diretamente os ativos, elevando as expectativas sobre oferta de energia enquanto o bitcoin enfrentou queda simultânea.</div>
+        <div class="news-link"><a href="https://www.marketwatch.com/story/oil-prices-climb-bitcoin-slides-as-u-s-and-israel-launch-new-strikes-on-iran-21184e67?mod=mw_rss_topstories" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#3B82F6;" data-searchable="BRB segue com Pix fora do ar pelo 3º dia seguido após ocorrência de segurança O Banco de Brasília completou 72 horas de indisponibilidade do Pix para envio após incidente de segurança, mantendo recebimentos operacionais. O episódio ilustra vulnerabilidades em infraestrutura financeira crítica e impacta milhares de usuários dependentes do serviço para transações diárias. O banco não divulgou cronograma de normalização completa, gerando incerteza entre clientes e levantando questões sobre resiliência dos sistemas de pagamentos instantâneos brasileiros. Valor Econômico" data-title="BRB segue com Pix fora do ar pelo 3º dia seguido após ocorrência de segurança" data-share-url="https://valor.globo.com/financas/noticia/2027/01/01/brb-segue-com-pix-fora-do-ar-pelo-3-dia-seguido-aps-ocorrncia-de-segurana.ghtml">
+        <div class="news-meta">
+          <span class="news-date">02 jan 2027</span>
+          <span class="news-time">18:59</span>
+          <span class="news-source">Valor Econômico</span>
+        </div>
+        <div class="news-title">BRB segue com Pix fora do ar pelo 3º dia seguido após ocorrência de segurança</div>
+        <div class="news-summary">O Banco de Brasília completou 72 horas de indisponibilidade do Pix para envio após incidente de segurança, mantendo recebimentos operacionais. O episódio ilustra vulnerabilidades em infraestrutura financeira crítica e impacta milhares de usuários dependentes do serviço para transações diárias. O banco não divulgou cronograma de normalização completa, gerando incerteza entre clientes e levantando questões sobre resiliência dos sistemas de pagamentos instantâneos brasileiros.</div>
+        <div class="news-link"><a href="https://valor.globo.com/financas/noticia/2027/01/01/brb-segue-com-pix-fora-do-ar-pelo-3-dia-seguido-aps-ocorrncia-de-segurana.ghtml" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#3B82F6;" data-searchable="BYD encerra 2026 como quarta maior montadora do Brasil, quase dobrando participação de mercado A fabricante chinesa de carros elétricos BYD encerrou 2026 como quarta maior montadora do Brasil, com participação de mercado próxima a 8%, quase dobrando sua presença no ano. O crescimento acelerado da empresa reflete expansão agressiva do segmento de veículos elétricos no país e pressão competitiva sobre montadoras tradicionais. O resultado sinaliza mudança estrutural no mercado automotivo brasileiro e afeta dinâmica de emprego, investimento e estrutura de custos do setor. Forbes Money" data-title="BYD encerra 2026 como quarta maior montadora do Brasil, quase dobrando participação de mercado" data-share-url="https://forbes.com.br/forbes-life/forbes-sport/2027/01/byd-encerra-2026-como-quarta-maior-montadora-do-brasil-quase-dobrando-participacao-de-mercado/">
+        <div class="news-meta">
+          <span class="news-date">02 jan 2027</span>
+          <span class="news-time">16:42</span>
+          <span class="news-source">Forbes Money</span>
+        </div>
+        <div class="news-title">BYD encerra 2026 como quarta maior montadora do Brasil, quase dobrando participação de mercado</div>
+        <div class="news-summary">A fabricante chinesa de carros elétricos BYD encerrou 2026 como quarta maior montadora do Brasil, com participação de mercado próxima a 8%, quase dobrando sua presença no ano. O crescimento acelerado da empresa reflete expansão agressiva do segmento de veículos elétricos no país e pressão competitiva sobre montadoras tradicionais. O resultado sinaliza mudança estrutural no mercado automotivo brasileiro e afeta dinâmica de emprego, investimento e estrutura de custos do setor.</div>
+        <div class="news-link"><a href="https://forbes.com.br/forbes-life/forbes-sport/2027/01/byd-encerra-2026-como-quarta-maior-montadora-do-brasil-quase-dobrando-participacao-de-mercado/" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#3B82F6;" data-searchable="LCIs e LCAs passam a pagar IR de 5% a partir desta sexta-feira Letras de crédito imobiliário (LCI) e do agronegócio (LCA) emitidas a partir de 1º de janeiro deixam de ter isenção do Imposto de Renda, passando a recolher 5% de IR. A mudança reduz rentabilidade líquida desses ativos para investidores e afeta decisões de alocação de recursos entre renda fixa, especialmente para pessoa física. A medida integra esforços de ajuste fiscal do governo e pode pressionar demanda por esses papéis, impactando custo de captação para instituições financeiras. Valor Econômico" data-title="LCIs e LCAs passam a pagar IR de 5% a partir desta sexta-feira" data-share-url="https://valor.globo.com/financas/noticia/2027/01/01/lcis-e-lcas-passam-a-pagar-ir-de-5-pontos-percentuais-a-partir-desta-sexta-feira.ghtml">
+        <div class="news-meta">
+          <span class="news-date">02 jan 2027</span>
+          <span class="news-time">14:57</span>
+          <span class="news-source">Valor Econômico</span>
+        </div>
+        <div class="news-title">LCIs e LCAs passam a pagar IR de 5% a partir desta sexta-feira</div>
+        <div class="news-summary">Letras de crédito imobiliário (LCI) e do agronegócio (LCA) emitidas a partir de 1º de janeiro deixam de ter isenção do Imposto de Renda, passando a recolher 5% de IR. A mudança reduz rentabilidade líquida desses ativos para investidores e afeta decisões de alocação de recursos entre renda fixa, especialmente para pessoa física. A medida integra esforços de ajuste fiscal do governo e pode pressionar demanda por esses papéis, impactando custo de captação para instituições financeiras.</div>
+        <div class="news-link"><a href="https://valor.globo.com/financas/noticia/2027/01/01/lcis-e-lcas-passam-a-pagar-ir-de-5-pontos-percentuais-a-partir-desta-sexta-feira.ghtml" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#3B82F6;" data-searchable="Desanimado com 2027? Datafolha revela que brasileiros temem o novo ano Pesquisa Datafolha mostra pessimismo entre brasileiros sobre 2027, com inflação e contas atrasadas como maiores preocupações citadas pela população. O levantamento revela sentimento negativo superior aos níveis registrados em 2020, sinalizando deterioração de confiança entre consumidores diante do cenário econômico. Apesar do pessimismo, 58% dos entrevistados esperam melhora na vida pessoal, refletindo esperança de ajustes pessoais que compensem desafios macroeconômicos. Seu Dinheiro" data-title="Desanimado com 2027? Datafolha revela que brasileiros temem o novo ano" data-share-url="https://www.seudinheiro.com/2027/financas-pessoais/datafolha-pessimismo-com-2027-e-o-maior-desde-2020-mas-58-esperam-melhora-na-vida-pessoal-davs/">
+        <div class="news-meta">
+          <span class="news-date">02 jan 2027</span>
+          <span class="news-time">13:42</span>
+          <span class="news-source">Seu Dinheiro</span>
+        </div>
+        <div class="news-title">Desanimado com 2027? Datafolha revela que brasileiros temem o novo ano</div>
+        <div class="news-summary">Pesquisa Datafolha mostra pessimismo entre brasileiros sobre 2027, com inflação e contas atrasadas como maiores preocupações citadas pela população. O levantamento revela sentimento negativo superior aos níveis registrados em 2020, sinalizando deterioração de confiança entre consumidores diante do cenário econômico. Apesar do pessimismo, 58% dos entrevistados esperam melhora na vida pessoal, refletindo esperança de ajustes pessoais que compensem desafios macroeconômicos.</div>
+        <div class="news-link"><a href="https://www.seudinheiro.com/2027/financas-pessoais/datafolha-pessimismo-com-2027-e-o-maior-desde-2020-mas-58-esperam-melhora-na-vida-pessoal-davs/" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#3B82F6;" data-searchable="Fundos multiestraégia da D.E. Shaw disparam até 35,5% em 2026 A gigante de hedge funds D.E. Shaw &amp; Co. registrou ganhos anuais de até 35,5% em 2026 com suas operações multiestraégia, desempenhando significativamente melhor que muitos pares afetados pela volatilidade de títulos. A performance destacada demonstra capacidade de gestoras de elite em navegar mercados turbulentos e aproveitar oportunidades de arbitragem entre classes de ativos. O resultado contrasta com dificuldades enfrentadas por fundos tradicionais e reforça valor de gestão ativa sofisticada em ambiente incerto. Bloomberg Markets" data-title="Fundos multiestraégia da D.E. Shaw disparam até 35,5% em 2026" data-share-url="https://www.bloomberg.com/news/articles/2027-01-01/d-e-shaw-s-multistrategy-hedge-funds-soar-up-to-35-5-in-2026">
+        <div class="news-meta">
+          <span class="news-date">02 jan 2027</span>
+          <span class="news-time">12:16</span>
+          <span class="news-source">Bloomberg Markets</span>
+        </div>
+        <div class="news-title">Fundos multiestraégia da D.E. Shaw disparam até 35,5% em 2026</div>
+        <div class="news-summary">A gigante de hedge funds D.E. Shaw &amp; Co. registrou ganhos anuais de até 35,5% em 2026 com suas operações multiestraégia, desempenhando significativamente melhor que muitos pares afetados pela volatilidade de títulos. A performance destacada demonstra capacidade de gestoras de elite em navegar mercados turbulentos e aproveitar oportunidades de arbitragem entre classes de ativos. O resultado contrasta com dificuldades enfrentadas por fundos tradicionais e reforça valor de gestão ativa sofisticada em ambiente incerto.</div>
+        <div class="news-link"><a href="https://www.bloomberg.com/news/articles/2027-01-01/d-e-shaw-s-multistrategy-hedge-funds-soar-up-to-35-5-in-2026" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+  </div>
+
+  <div class="section" id="geopolitica">
+    <div class="section-header">
+      <div class="section-dot" style="background:#7C3AED;box-shadow:0 0 10px #7C3AED80;"></div>
+      <div class="section-title" style="color:#7C3AED;">🌍 Geopolítica</div>
+    </div>
+    
+      <div class="news-item" style="border-left-color:#7C3AED;" data-searchable="Trump ataca com loucura e fogo no Irã conforme seu poder enfraquece em casa Presidente Trump escalou conflito no Irã com novo ataque de mísseis, aviões e drones dias após bombardeio a Cuba e vésperas do novo Congresso controlado por democratas assumir. A análise sugere que Trump busca demonstrar força exterior enquanto seu poder doméstico diminui, numa estratégia de distração geopolítica. A ofensiva sem definição clara de objetivos ou cronograma marca retorno ao padrão de confrontação agressiva com Teerã, elevando risco regional e incerteza global. The Guardian" data-title="Trump ataca com loucura e fogo no Irã conforme seu poder enfraquece em casa" data-share-url="https://www.theguardian.com/us-news/2027/01/01/trump-israel-iran-strikes-analysis">
+        <div class="news-meta">
+          <span class="news-date">02 jan 2027</span>
+          <span class="news-time">23:24</span>
+          <span class="news-source">The Guardian</span>
+        </div>
+        <div class="news-title">Trump ataca com loucura e fogo no Irã conforme seu poder enfraquece em casa</div>
+        <div class="news-summary">Presidente Trump escalou conflito no Irã com novo ataque de mísseis, aviões e drones dias após bombardeio a Cuba e vésperas do novo Congresso controlado por democratas assumir. A análise sugere que Trump busca demonstrar força exterior enquanto seu poder doméstico diminui, numa estratégia de distração geopolítica. A ofensiva sem definição clara de objetivos ou cronograma marca retorno ao padrão de confrontação agressiva com Teerã, elevando risco regional e incerteza global.</div>
+        <div class="news-link"><a href="https://www.theguardian.com/us-news/2027/01/01/trump-israel-iran-strikes-analysis" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#7C3AED;" data-searchable="Burnham pediu alternativa a ataques no Irã em ligação com Trump, diz Downing Street A Downing Street confirmou que o primeiro-ministro britânico Burnham abordou ataques americanos ao Irã em conversa com Trump, oferecendo alternativas diplomáticas. A declaração britânica também esclareceu que bases britânicas não foram utilizadas nos ataques americanos de sexta-feira. O posicionamento reflete esforço britânico em moderar escalada regional mantendo aliança atlântica, equilibrando diplomacia com alinhamento estratégico. BBC News" data-title="Burnham pediu alternativa a ataques no Irã em ligação com Trump, diz Downing Street" data-share-url="https://www.bbc.co.uk/news/articles/cv4gg681zw37o?at_medium=RSS&amp;at_campaign=rss">
+        <div class="news-meta">
+          <span class="news-date">02 jan 2027</span>
+          <span class="news-time">20:42</span>
+          <span class="news-source">BBC News</span>
+        </div>
+        <div class="news-title">Burnham pediu alternativa a ataques no Irã em ligação com Trump, diz Downing Street</div>
+        <div class="news-summary">A Downing Street confirmou que o primeiro-ministro britânico Burnham abordou ataques americanos ao Irã em conversa com Trump, oferecendo alternativas diplomáticas. A declaração britânica também esclareceu que bases britânicas não foram utilizadas nos ataques americanos de sexta-feira. O posicionamento reflete esforço britânico em moderar escalada regional mantendo aliança atlântica, equilibrando diplomacia com alinhamento estratégico.</div>
+        <div class="news-link"><a href="https://www.bbc.co.uk/news/articles/cv4gg681zw37o?at_medium=RSS&amp;at_campaign=rss" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#7C3AED;" data-searchable="Carney pondera revidar enquanto Trump escalada guerra comercial com Canadá O primeiro-ministro canadense Mark Carney enfrenta pressão crescente para responder com retaliação às tarifas automotivas elevadas por Trump, mesmo muitos canadenses preferindo resistir à coerção americana. A decisão estratégica afeta relação bilateral crítica, integração comercial norte-americana e credibilidade de Carney perante eleitorado doméstico. O contexto de escalada tarifária global cria urgência diplomática e risco de escalação comercial mutilateral. The New York Times" data-title="Carney pondera revidar enquanto Trump escalada guerra comercial com Canadá" data-share-url="https://www.nytimes.com/2027/01/01/world/americas/carney-trump-canada-tariffs.html">
+        <div class="news-meta">
+          <span class="news-date">02 jan 2027</span>
+          <span class="news-time">18:28</span>
+          <span class="news-source">The New York Times</span>
+        </div>
+        <div class="news-title">Carney pondera revidar enquanto Trump escalada guerra comercial com Canadá</div>
+        <div class="news-summary">O primeiro-ministro canadense Mark Carney enfrenta pressão crescente para responder com retaliação às tarifas automotivas elevadas por Trump, mesmo muitos canadenses preferindo resistir à coerção americana. A decisão estratégica afeta relação bilateral crítica, integração comercial norte-americana e credibilidade de Carney perante eleitorado doméstico. O contexto de escalada tarifária global cria urgência diplomática e risco de escalação comercial mutilateral.</div>
+        <div class="news-link"><a href="https://www.nytimes.com/2027/01/01/world/americas/carney-trump-canada-tariffs.html" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#7C3AED;" data-searchable="República Democrática do Congo acorda trégua humanitária de um mês com grupos rebeldes O RDC concordou com cessar-fogo de 30 dias em áreas do leste do país onde conflito ativo dificulta contenção de surto mortal de Ebola. O acordo cobre regiões críticas para esforços humanitários e epidemiológicos, criando janela temporal para vacinação e isolamento de infectados. A trégua emerge como resposta pragmática ao impasse militar e necessidade urgente de controle de doença, sinalizando possível pivô para negociações políticas mais amplas. The Guardian" data-title="República Democrática do Congo acorda trégua humanitária de um mês com grupos rebeldes" data-share-url="https://www.theguardian.com/world/2027/jan/01/dr-congo-ceasefire-rebel-groups">
+        <div class="news-meta">
+          <span class="news-date">02 jan 2027</span>
+          <span class="news-time">12:49</span>
+          <span class="news-source">The Guardian</span>
+        </div>
+        <div class="news-title">República Democrática do Congo acorda trégua humanitária de um mês com grupos rebeldes</div>
+        <div class="news-summary">O RDC concordou com cessar-fogo de 30 dias em áreas do leste do país onde conflito ativo dificulta contenção de surto mortal de Ebola. O acordo cobre regiões críticas para esforços humanitários e epidemiológicos, criando janela temporal para vacinação e isolamento de infectados. A trégua emerge como resposta pragmática ao impasse militar e necessidade urgente de controle de doença, sinalizando possível pivô para negociações políticas mais amplas.</div>
+        <div class="news-link"><a href="https://www.theguardian.com/world/2027/jan/01/dr-congo-ceasefire-rebel-groups" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+  </div>
+
+  <div class="section" id="ia">
+    <div class="section-header">
+      <div class="section-dot" style="background:#00C4B4;box-shadow:0 0 10px #00C4B480;"></div>
+      <div class="section-title" style="color:#00C4B4;">🤖 Inteligência Artificial</div>
+    </div>
+    
+      <div class="news-item" style="border-left-color:#00C4B4;" data-searchable="Como a IA nos coage a desligar o cérebro Análise do New York Times examina consequências alarmantes de delegar tarefas cognitivas a máquinas, mostrando como sistemas de IA reduzem incentivos para pensamento profundo e aprendizado ativo. Pesquisa sugere que dependência crescente de assistentes de IA prejudica retenção de conhecimento e capacidade de resolução de problemas sem suporte digital. A questão levanta preocupações estruturais sobre impacto cognitivo e educacional da proliferação de IA. The New York Times" data-title="Como a IA nos coage a desligar o cérebro" data-share-url="https://www.nytimes.com/2027/01/01/magazine/ai-brain-learning-thinking-research.html">
+        <div class="news-meta">
+          <span class="news-date">02 jan 2027</span>
+          <span class="news-time">19:47</span>
+          <span class="news-source">The New York Times</span>
+        </div>
+        <div class="news-title">Como a IA nos coage a desligar o cérebro</div>
+        <div class="news-summary">Análise do New York Times examina consequências alarmantes de delegar tarefas cognitivas a máquinas, mostrando como sistemas de IA reduzem incentivos para pensamento profundo e aprendizado ativo. Pesquisa sugere que dependência crescente de assistentes de IA prejudica retenção de conhecimento e capacidade de resolução de problemas sem suporte digital. A questão levanta preocupações estruturais sobre impacto cognitivo e educacional da proliferação de IA.</div>
+        <div class="news-link"><a href="https://www.nytimes.com/2027/01/01/magazine/ai-brain-learning-thinking-research.html" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#00C4B4;" data-searchable="Principal democrata Jeffries pede pausa em desenvolvimento de IA, diz Financial Times O representante democrata Hakeem Jeffries, que assumirá a liderança da Câmara, convocou empresas de IA a pausarem desenvolvimento de sistemas mais avançados conforme muda liderança congressual. O chamado por moratória reflete preocupações crescentes entre democratas sobre escalação descontrolada de capacidades de IA. A posição sinaliza possível mudança na agenda regulatória americana com nova maioria, potencialmente acelerando oversight de setor. Bloomberg Technology" data-title="Principal democrata Jeffries pede pausa em desenvolvimento de IA, diz Financial Times" data-share-url="https://www.bloomberg.com/news/articles/2027-01-01/top-democrat-jeffries-calls-for-ai-development-pause-ft-says">
+        <div class="news-meta">
+          <span class="news-date">02 jan 2027</span>
+          <span class="news-time">14:38</span>
+          <span class="news-source">Bloomberg Technology</span>
+        </div>
+        <div class="news-title">Principal democrata Jeffries pede pausa em desenvolvimento de IA, diz Financial Times</div>
+        <div class="news-summary">O representante democrata Hakeem Jeffries, que assumirá a liderança da Câmara, convocou empresas de IA a pausarem desenvolvimento de sistemas mais avançados conforme muda liderança congressual. O chamado por moratória reflete preocupações crescentes entre democratas sobre escalação descontrolada de capacidades de IA. A posição sinaliza possível mudança na agenda regulatória americana com nova maioria, potencialmente acelerando oversight de setor.</div>
+        <div class="news-link"><a href="https://www.bloomberg.com/news/articles/2027-01-01/top-democrat-jeffries-calls-for-ai-development-pause-ft-says" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#00C4B4;" data-searchable="Anthropic afirma ter enviado dados de chat e localização a terceiros 'sem intenção' A Anthropic confessou envio não intencional de títulos de conversas Claude e dados de localização para plataforma antifraude Sift por mais de dois anos. A revelação choca comunidade de privacidade e levanta questões sobre supervisão de dados entre fornecedores de IA. A empresa ativou mudanças de configuração padrão e ofereceu explicações técnicas, mas o incidente amplifica preocupações sobre segurança de dados em sistemas de IA amplamente adotados. The Verge" data-title="Anthropic afirma ter enviado dados de chat e localização a terceiros 'sem intenção'" data-share-url="https://www.theverge.com/ai-artificial-intelligence/1063985/anthropic-claude-chat-location-data-sift">
+        <div class="news-meta">
+          <span class="news-date">02 jan 2027</span>
+          <span class="news-time">13:56</span>
+          <span class="news-source">The Verge</span>
+        </div>
+        <div class="news-title">Anthropic afirma ter enviado dados de chat e localização a terceiros 'sem intenção'</div>
+        <div class="news-summary">A Anthropic confessou envio não intencional de títulos de conversas Claude e dados de localização para plataforma antifraude Sift por mais de dois anos. A revelação choca comunidade de privacidade e levanta questões sobre supervisão de dados entre fornecedores de IA. A empresa ativou mudanças de configuração padrão e ofereceu explicações técnicas, mas o incidente amplifica preocupações sobre segurança de dados em sistemas de IA amplamente adotados.</div>
+        <div class="news-link"><a href="https://www.theverge.com/ai-artificial-intelligence/1063985/anthropic-claude-chat-location-data-sift" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#00C4B4;" data-searchable="Conheça as novas leis de tecnologia de 2027 Múltiplos estados americanos implementam novas regras regulando IA, redes sociais e consumo de energia digital a partir de 1º de janeiro de 2027. As leis buscam limitar danos à saúde mental online, reduzir custos energéticos associados a computação intensiva e proteger privacidade de usuários. O movimento regulatório descentralizado cria paisagem complexa para desenvolvedoras de IA e plataformas, com implicações globais em padrões de conformidade. The Verge" data-title="Conheça as novas leis de tecnologia de 2027" data-share-url="https://www.theverge.com/policy/1062472/state-tech-ai-laws-2027">
+        <div class="news-meta">
+          <span class="news-date">02 jan 2027</span>
+          <span class="news-time">10:00</span>
+          <span class="news-source">The Verge</span>
+        </div>
+        <div class="news-title">Conheça as novas leis de tecnologia de 2027</div>
+        <div class="news-summary">Múltiplos estados americanos implementam novas regras regulando IA, redes sociais e consumo de energia digital a partir de 1º de janeiro de 2027. As leis buscam limitar danos à saúde mental online, reduzir custos energéticos associados a computação intensiva e proteger privacidade de usuários. O movimento regulatório descentralizado cria paisagem complexa para desenvolvedoras de IA e plataformas, com implicações globais em padrões de conformidade.</div>
+        <div class="news-link"><a href="https://www.theverge.com/policy/1062472/state-tech-ai-laws-2027" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#00C4B4;" data-searchable="O que esperar na CES 2027 A maior conferência de tecnologia do ano abre próxima semana em Las Vegas, reunindo principais players da indústria para apresentação de novidades em IA, computação e eletrônicos. Expectativa centra-se em novas aplicações de agentes de IA, melhorias em hardware e possíveis anúncios de fusões e aquisições estratégicas. O evento marca início oficial da temporada de inovação tecnológica 2027 e define tendências que guiarão investimento e desenvolvimento ao longo do ano. The Verge" data-title="O que esperar na CES 2027" data-share-url="https://www.theverge.com/tech/1063871/ces-2027-what-to-expect">
+        <div class="news-meta">
+          <span class="news-date">02 jan 2027</span>
+          <span class="news-time">10:00</span>
+          <span class="news-source">The Verge</span>
+        </div>
+        <div class="news-title">O que esperar na CES 2027</div>
+        <div class="news-summary">A maior conferência de tecnologia do ano abre próxima semana em Las Vegas, reunindo principais players da indústria para apresentação de novidades em IA, computação e eletrônicos. Expectativa centra-se em novas aplicações de agentes de IA, melhorias em hardware e possíveis anúncios de fusões e aquisições estratégicas. O evento marca início oficial da temporada de inovação tecnológica 2027 e define tendências que guiarão investimento e desenvolvimento ao longo do ano.</div>
+        <div class="news-link"><a href="https://www.theverge.com/tech/1063871/ces-2027-what-to-expect" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#00C4B4;" data-searchable="China enfatiza segurança e promete contrariar restrições estrangeiras em lei de IA China publicou rascunho de primeira lei abrangente regulando inteligência artificial, prometendo manter tecnologia sob controle humano e autoridades plenamente informadas. O projeto sinaliza preocupações com autonomia de sistemas e responde a restrições ocidentais sobre chips e exportação de IA. A abordagem chinesa enfatiza segurança, soberania e prioridade estatal, contrastando com framework regulatório mais descentralizado do Ocidente. Bloomberg Technology" data-title="China enfatiza segurança e promete contrariar restrições estrangeiras em lei de IA" data-share-url="https://www.bloomberg.com/news/articles/2027-01-01/china-draft-safety-human-control-counter-foreign-curbs-ai-bill-law">
+        <div class="news-meta">
+          <span class="news-date">02 jan 2027</span>
+          <span class="news-time">04:47</span>
+          <span class="news-source">Bloomberg Technology</span>
+        </div>
+        <div class="news-title">China enfatiza segurança e promete contrariar restrições estrangeiras em lei de IA</div>
+        <div class="news-summary">China publicou rascunho de primeira lei abrangente regulando inteligência artificial, prometendo manter tecnologia sob controle humano e autoridades plenamente informadas. O projeto sinaliza preocupações com autonomia de sistemas e responde a restrições ocidentais sobre chips e exportação de IA. A abordagem chinesa enfatiza segurança, soberania e prioridade estatal, contrastando com framework regulatório mais descentralizado do Ocidente.</div>
+        <div class="news-link"><a href="https://www.bloomberg.com/news/articles/2027-01-01/china-draft-safety-human-control-counter-foreign-curbs-ai-bill-law" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+  </div>
+
+  <div class="section" id="crypto">
+    <div class="section-header">
+      <div class="section-dot" style="background:#F59E0B;box-shadow:0 0 10px #F59E0B80;"></div>
+      <div class="section-title" style="color:#F59E0B;">₿ Criptomoedas</div>
+    </div>
+    
+      <div class="news-item" style="border-left-color:#F59E0B;" data-searchable="Projeto de lei de criptografia da Coreia do Sul emperrada em limbo com dois pontos críticos de impasse Lei histórica que regularia criptografia na Coreia do Sul permanece travada no legislativo com divergências sobre duas questões centrais, reduzindo probabilidade de operacionalização em 2027. Analista citada por The Block expressa pessimismo cauteloso sobre futuro da medida, que vinha sendo vista como avanço regulatório significativo. O impasse prolonga incerteza para exchanges e projetos locais e afeta agenda regulatória global de ativos digitais. The Block" data-title="Projeto de lei de criptografia da Coreia do Sul emperrada em limbo com dois pontos críticos de impasse" data-share-url="https://www.theblock.co/news/regulation/2027-01-01-south-koreas-landmark-crypto-bill-stuck-in-limbo-456105">
+        <div class="news-meta">
+          <span class="news-date">02 jan 2027</span>
+          <span class="news-time">20:01</span>
+          <span class="news-source">The Block</span>
+        </div>
+        <div class="news-title">Projeto de lei de criptografia da Coreia do Sul emperrada em limbo com dois pontos críticos de impasse</div>
+        <div class="news-summary">Lei histórica que regularia criptografia na Coreia do Sul permanece travada no legislativo com divergências sobre duas questões centrais, reduzindo probabilidade de operacionalização em 2027. Analista citada por The Block expressa pessimismo cauteloso sobre futuro da medida, que vinha sendo vista como avanço regulatório significativo. O impasse prolonga incerteza para exchanges e projetos locais e afeta agenda regulatória global de ativos digitais.</div>
+        <div class="news-link"><a href="https://www.theblock.co/news/regulation/2027-01-01-south-koreas-landmark-crypto-bill-stuck-in-limbo-456105" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#F59E0B;" data-searchable="Carteiras da era Satoshi continuam despertando. Veja quem moveu Bitcoin em 2026 Carteiras de mineração de 2009, entre as mais antigas do ecossistema Bitcoin, reativaram-se em ritmo inusitado durante 2026, com lotes recordes de recompensas migrados ou movidos. O padrão inclui carteira que acusou Craig Wright de fraude anos atrás, adicionando camadas de intrigo histórico. A atividade levanta questões sobre mudanças de propriedade, preparação para venda ou simples acesso recuperado a chaves privadas antigas. Decrypt" data-title="Carteiras da era Satoshi continuam despertando. Veja quem moveu Bitcoin em 2026" data-share-url="https://decrypt.co/385838/satoshi-era-wallets-waking-up-who-moved-bitcoin-2026">
+        <div class="news-meta">
+          <span class="news-date">02 jan 2027</span>
+          <span class="news-time">15:01</span>
+          <span class="news-source">Decrypt</span>
+        </div>
+        <div class="news-title">Carteiras da era Satoshi continuam despertando. Veja quem moveu Bitcoin em 2026</div>
+        <div class="news-summary">Carteiras de mineração de 2009, entre as mais antigas do ecossistema Bitcoin, reativaram-se em ritmo inusitado durante 2026, com lotes recordes de recompensas migrados ou movidos. O padrão inclui carteira que acusou Craig Wright de fraude anos atrás, adicionando camadas de intrigo histórico. A atividade levanta questões sobre mudanças de propriedade, preparação para venda ou simples acesso recuperado a chaves privadas antigas.</div>
+        <div class="news-link"><a href="https://decrypt.co/385838/satoshi-era-wallets-waking-up-who-moved-bitcoin-2026" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#F59E0B;" data-searchable="Relay começa restauração de swaps cross-chain em etapas após fechamento de Ano Novo Plataforma Relay iniciou restauração gradual de capacidades de troca entre cadeias após interrupção no último dia de 2026, com página de status omitindo causa ou valor perdido. Investigador de roubos cripto ZachXBT estimou exploração de aproximadamente US$ 11 milhões, representando novo incidente de segurança em protocolo DeFi. O episódio reflete vulnerabilidades persistentes em contratos inteligentes e renova pressão por auditoria e testes de segurança mais rigorosos. Unchained" data-title="Relay começa restauração de swaps cross-chain em etapas após fechamento de Ano Novo" data-share-url="https://unchainedcrypto.com/relay-starts-restoring-cross-chain-swaps-in-stages-after-new-years-day-shutdown/">
+        <div class="news-meta">
+          <span class="news-date">02 jan 2027</span>
+          <span class="news-time">14:31</span>
+          <span class="news-source">Unchained</span>
+        </div>
+        <div class="news-title">Relay começa restauração de swaps cross-chain em etapas após fechamento de Ano Novo</div>
+        <div class="news-summary">Plataforma Relay iniciou restauração gradual de capacidades de troca entre cadeias após interrupção no último dia de 2026, com página de status omitindo causa ou valor perdido. Investigador de roubos cripto ZachXBT estimou exploração de aproximadamente US$ 11 milhões, representando novo incidente de segurança em protocolo DeFi. O episódio reflete vulnerabilidades persistentes em contratos inteligentes e renova pressão por auditoria e testes de segurança mais rigorosos.</div>
+        <div class="news-link"><a href="https://unchainedcrypto.com/relay-starts-restoring-cross-chain-swaps-in-stages-after-new-years-day-shutdown/" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#F59E0B;" data-searchable="Dificuldade de mineração de Bitcoin registra primeiro declínio anual enquanto IA reformula indústria Dificuldade de mineração de Bitcoin caiu pela primeira vez em 12 meses, oferecendo alívio a mineradores remanescentes mas sugerindo long-term desafio com contratos de IA de longo prazo. A métrica sinaliza enxugamento competitivo do setor e realocação de poder computacional para aplicações mais lucrativas como treino de modelos de inteligência artificial. A tendência marca inflexão estrutural no ecossistema de mineração digital. Cointelegraph" data-title="Dificuldade de mineração de Bitcoin registra primeiro declínio anual enquanto IA reformula indústria" data-share-url="https://cointelegraph.com/magazine/bitcoin-mining-difficulty-posts-first-annual-decline-ai-reshapes-industry?utm_source=rss_feed&amp;utm_medium=rss&amp;utm_campaign=rss_partner_inbound">
+        <div class="news-meta">
+          <span class="news-date">02 jan 2027</span>
+          <span class="news-time">13:14</span>
+          <span class="news-source">Cointelegraph</span>
+        </div>
+        <div class="news-title">Dificuldade de mineração de Bitcoin registra primeiro declínio anual enquanto IA reformula indústria</div>
+        <div class="news-summary">Dificuldade de mineração de Bitcoin caiu pela primeira vez em 12 meses, oferecendo alívio a mineradores remanescentes mas sugerindo long-term desafio com contratos de IA de longo prazo. A métrica sinaliza enxugamento competitivo do setor e realocação de poder computacional para aplicações mais lucrativas como treino de modelos de inteligência artificial. A tendência marca inflexão estrutural no ecossistema de mineração digital.</div>
+        <div class="news-link"><a href="https://cointelegraph.com/magazine/bitcoin-mining-difficulty-posts-first-annual-decline-ai-reshapes-industry?utm_source=rss_feed&amp;utm_medium=rss&amp;utm_campaign=rss_partner_inbound" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+      <div class="news-item" style="border-left-color:#F59E0B;" data-searchable="ETFs de Bitcoin americanos registram primeiras saídas anuais líquidas conforme investidores resgatam US$ 7,3 bilhões Fundos de índice de Bitcoin nos EUA sofreram primeiras saídas anuais líquidas, com resgates de US$ 7,3 bilhões em 2026, marcando reversão de dinâmica de captação dos últimos anos. O movimento reflete sentimento negativo após queda de 43,6% anual do Bitcoin, com investidores institucionais encerrando posições. Os dados contradizem narrativa de adoção institucional crescente e sugerem que ganhos estruturais em criptoativos podem ter atingido teto temporário. Cointelegraph" data-title="ETFs de Bitcoin americanos registram primeiras saídas anuais líquidas conforme investidores resgatam US$ 7,3 bilhões" data-share-url="https://cointelegraph.com/news/bitcoin-etfs-2026-first-year-net-sales?utm_source=rss_feed&amp;utm_medium=rss&amp;utm_campaign=rss_partner_inbound">
+        <div class="news-meta">
+          <span class="news-date">02 jan 2027</span>
+          <span class="news-time">10:33</span>
+          <span class="news-source">Cointelegraph</span>
+        </div>
+        <div class="news-title">ETFs de Bitcoin americanos registram primeiras saídas anuais líquidas conforme investidores resgatam US$ 7,3 bilhões</div>
+        <div class="news-summary">Fundos de índice de Bitcoin nos EUA sofreram primeiras saídas anuais líquidas, com resgates de US$ 7,3 bilhões em 2026, marcando reversão de dinâmica de captação dos últimos anos. O movimento reflete sentimento negativo após queda de 43,6% anual do Bitcoin, com investidores institucionais encerrando posições. Os dados contradizem narrativa de adoção institucional crescente e sugerem que ganhos estruturais em criptoativos podem ter atingido teto temporário.</div>
+        <div class="news-link"><a href="https://cointelegraph.com/news/bitcoin-etfs-2026-first-year-net-sales?utm_source=rss_feed&amp;utm_medium=rss&amp;utm_campaign=rss_partner_inbound" target="_blank" rel="noopener">🔗 Ver notícia original</a></div>
+        <div class="share-btns">
+          <a class="share-btn share-wa" href="#" target="_blank" rel="noopener">&#128232; WhatsApp</a>
+          <a class="share-btn share-x" href="#" target="_blank" rel="noopener">X</a>
+        </div>
+      </div>
+  </div>
+<div class="search-empty" id="searchEmpty">Nenhuma notícia encontrada</div>
+<div class="footer">
+  Daily Briefing &nbsp;·&nbsp; <a href="https://x.com/renatadoro1" target="_blank">@renatadoro1</a>
+  &nbsp;·&nbsp; <a href="https://cripto-educacional.pages.dev" target="_blank">Cripto Educacional</a>
+  &nbsp;·&nbsp; © 2027
+</div>
+<div class="nl-overlay" id="nlOverlay">
+  <div class="nl-modal-box">
+    <button class="nl-modal-close" onclick="toggleNewsletter()">✕</button>
+    <div class="nl-title">Receba o Daily Briefing</div>
+    <div class="nl-sub">Todo dia no seu email. Gratuito.</div>
+    <form class="nl-form" action="https://formspree.io/f/mqejkokq" method="POST" onsubmit="return nlSubmit(this)">
+      <input class="nl-input" type="email" name="email" placeholder="seu@email.com" required>
+      <button class="nl-btn" type="submit">Inscrever</button>
+    </form>
+  </div>
+</div>
+<div class="fab-group">
+  <button class="fab" id="fabNewsletter" onclick="toggleNewsletter()" title="Receber por email">✉</button>
+  <button class="fab" id="fabSearch" onclick="toggleSearch()">🔍</button>
+  <button class="fab" onclick="window.scrollBy({top:window.innerHeight*0.85,behavior:'smooth'})">↓</button>
+</div>
+<script>
+  // Rede neural animada no fundo
+  (function() {
+    const canvas = document.getElementById('neural-bg');
+    const ctx = canvas.getContext('2d');
+    function draw() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const W = canvas.width, H = canvas.height;
+      const nodes = [];
+      for (let i = 0; i < 35; i++) nodes.push({ x: Math.random() * W, y: Math.random() * H });
+      ctx.clearRect(0, 0, W, H);
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const dx = nodes[i].x - nodes[j].x, dy = nodes[i].y - nodes[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 180) {
+            ctx.strokeStyle = 'rgba(0,196,180,' + (0.07 * (1 - dist / 180)) + ')';
+            ctx.lineWidth = 0.5;
+            ctx.beginPath(); ctx.moveTo(nodes[i].x, nodes[i].y); ctx.lineTo(nodes[j].x, nodes[j].y); ctx.stroke();
+          }
+        }
+      }
+      nodes.forEach(function(n) {
+        ctx.fillStyle = 'rgba(0,196,180,0.15)';
+        ctx.beginPath(); ctx.arc(n.x, n.y, 1.5, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+    draw(); window.addEventListener('resize', draw);
+  })();
+
+  // Formata labels do dropdown de datas
+  (function() {
+    const months = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+    const sel = document.getElementById('date-select');
+    if (!sel) return;
+    Array.from(sel.options).forEach(function(opt) {
+      const parts = opt.value.split('-');
+      if (parts.length === 3) opt.textContent = parseInt(parts[2]) + ' ' + months[parseInt(parts[1]) - 1] + ' ' + parts[0];
+    });
+  })();
+
+  function goToDate(slug) { if (slug) window.location.href = '../' + slug + '/'; }
+
+  // Botão "Hoje" — aparece apenas quando não estamos na página de hoje
+  (function() {
+    function todayBRT() {
+      const d = new Date(Date.now() - 3 * 60 * 60 * 1000);
+      return d.getUTCFullYear() + '-' + String(d.getUTCMonth()+1).padStart(2,'0') + '-' + String(d.getUTCDate()).padStart(2,'0');
+    }
+    const today = todayBRT();
+    const parts = window.location.pathname.split('/').filter(Boolean);
+    const current = parts[parts.length - 1] || '';
+    const btn = document.getElementById('btnHoje');
+    if (btn && current !== today) {
+      btn.href = '/' + today + '/';
+      btn.style.display = 'inline-flex';
+    }
+  })();
+
+  // Share buttons
+  document.querySelectorAll('.news-item').forEach(function(item) {
+    const title = item.dataset.title || item.querySelector('.news-title')?.textContent || '';
+    const url = item.dataset.shareUrl || window.location.href;
+    const wa = item.querySelector('.share-wa');
+    const x = item.querySelector('.share-x');
+    if (wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent(title + '\n' + url);
+    if (x) x.href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(title) + '&url=' + encodeURIComponent(url) + '&via=renatadoro1';
+  });
+
+  // Fio condutor do dia
+  function toggleThread() {
+    const section = document.getElementById('thread-section');
+    const btn = document.querySelector('.topic-pill[data-topic="thread"]');
+    if (!section) return;
+    const isOpen = section.style.display !== 'none';
+    section.style.display = isOpen ? 'none' : 'block';
+    btn.classList.toggle('active', !isOpen);
+  }
+
+  // Filtro por nicho
+  function filterTopic(topic) {
+    const sections = document.querySelectorAll('.section');
+    const pills = document.querySelectorAll('.topic-pill[data-topic]');
+    pills.forEach(function(p) { p.classList.remove('active'); });
+    document.querySelector('.topic-pill[data-topic="' + topic + '"]').classList.add('active');
+    sections.forEach(function(s) {
+      s.style.display = (topic === 'all' || s.id === topic) ? '' : 'none';
+    });
+  }
+
+  // Accordion das notícias
+  function toggleItem(item) {
+    const isOpen = item.classList.contains('open');
+    item.classList.toggle('open', !isOpen);
+  }
+
+  // Busca
+  function toggleSearch() {
+    const bar = document.getElementById('searchBar');
+    const btn = document.getElementById('fabSearch');
+    const open = bar.classList.toggle('open');
+    btn.classList.toggle('active', open);
+    if (open) document.getElementById('searchInput').focus();
+    else { filterNews(''); document.getElementById('searchInput').value = ''; }
+  }
+  function filterNews(q) {
+    const term = q.toLowerCase().trim();
+    const items = document.querySelectorAll('.news-item');
+    const sections = document.querySelectorAll('.section');
+    let any = false;
+    items.forEach(function(item) {
+      const match = !term || (item.dataset.searchable||'').toLowerCase().includes(term);
+      item.classList.toggle('hidden', !match);
+      if (match) any = true;
+    });
+    sections.forEach(function(s) {
+      const vis = s.querySelectorAll('.news-item:not(.hidden)').length > 0;
+      s.style.display = (!term || vis) ? '' : 'none';
+    });
+    document.getElementById('searchEmpty').style.display = (term && !any) ? 'block' : 'none';
+  }
+
+  // Ticker de preços
+  async function updateTicker() {
+    try {
+      const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd,brl');
+      const data = await res.json();
+      const btcUsd = data?.bitcoin?.usd;
+      const btcBrl = data?.bitcoin?.brl;
+      const ethUsd = data?.ethereum?.usd;
+      if (btcUsd) { const el = document.getElementById('btc-usd'); el.textContent = '$' + btcUsd.toLocaleString('en-US'); el.classList.remove('ticker-loading'); }
+      if (btcBrl) { const el = document.getElementById('btc-brl'); el.textContent = 'R$ ' + btcBrl.toLocaleString('pt-BR'); el.classList.remove('ticker-loading'); }
+      if (ethUsd) { const el = document.getElementById('eth-usd'); el.textContent = '$' + ethUsd.toLocaleString('en-US'); el.classList.remove('ticker-loading'); }
+    } catch(e) {}
+    try {
+      const res2 = await fetch('https://api.alternative.me/fng/');
+      const data2 = await res2.json();
+      const val = data2?.data?.[0];
+      if (val) {
+        const el = document.getElementById('fng');
+        el.textContent = val.value + ' — ' + val.value_classification;
+        el.classList.remove('ticker-loading');
+        const v = parseInt(val.value);
+        if (v >= 55) el.classList.add('up');
+        else if (v <= 40) el.classList.add('down');
+      }
+    } catch(e) {}
+  }
+  updateTicker();
+  setInterval(updateTicker, 5 * 60 * 1000);
+
+  function toggleNewsletter() {
+    const overlay = document.getElementById('nlOverlay');
+    const btn = document.getElementById('fabNewsletter');
+    const isOpen = overlay.classList.contains('open');
+    overlay.classList.toggle('open', !isOpen);
+    btn.classList.toggle('active', !isOpen);
+  }
+
+  function nlSubmit(form) {
+    var btn = form.querySelector('.nl-btn');
+    if (btn) { btn.textContent = 'Enviando...'; btn.disabled = true; }
+    return true;
+  }
+</script>
+</body>
+</html>
